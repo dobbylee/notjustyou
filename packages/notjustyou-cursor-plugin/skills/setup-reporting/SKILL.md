@@ -1,4 +1,5 @@
 ---
+name: setup-reporting
 description: Set up or disable Not Just You anonymous metadata-only Cursor failure reporting through the bundled MCP setup tools after explicit user confirmation.
 argument-hint: "enable | disable"
 allowed-tools: mcp__plugin_notjustyou_status__get_reporting_setup_state mcp__plugin_notjustyou_status__enable_reporting mcp__plugin_notjustyou_status__disable_reporting
@@ -20,7 +21,7 @@ Before enabling reporting, explain that:
 Never read, print, quote, summarize, or display the local Not Just You config
 file. Never reveal `collectorToken`, collector token values, `collectorId`, or
 raw config JSON in any response. If the user asks to inspect setup state, call
-`mcp__plugin_notjustyou_status__get_reporting_setup_state` and summarize only:
+the bundled Not Just You MCP tool `get_reporting_setup_state` and summarize only:
 configured, enabled, selected surface, source, local hook opt-in state, and
 whether other Not Just You hook surfaces are enabled.
 
@@ -28,12 +29,12 @@ Ask for explicit confirmation before enabling or disabling reporting.
 
 If the user confirms enablement, call:
 
-`mcp__plugin_notjustyou_status__enable_reporting` with `surface: "cursor"` and
+the bundled Not Just You MCP tool `enable_reporting` with `surface: "cursor"` and
 `confirmed: true`.
 
 If the user confirms disabling reporting, call:
 
-`mcp__plugin_notjustyou_status__disable_reporting` with `surface: "cursor"` and
+the bundled Not Just You MCP tool `disable_reporting` with `surface: "cursor"` and
 `confirmed: true`.
 
 If the setup MCP tools are unavailable, tell the user the fallback commands are:

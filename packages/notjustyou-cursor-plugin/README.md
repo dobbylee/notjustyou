@@ -1,6 +1,11 @@
 # Not Just You Cursor Plugin
 
-Plugin for Cursor IDE surfaces.
+Plugin for the Cursor desktop app, which was renamed to the Grok Build desktop
+app on November 30, 2026. The app still reads plugins from `~/.cursor`, and Not
+Just You keeps the `cursor` surface name and the `cursor-ide` service id.
+
+This package does not install into the Grok Build Terminal UI (`grok`), which
+loads plugins from its own directories.
 
 ## What It Provides
 
@@ -14,7 +19,8 @@ Plugin for Cursor IDE surfaces.
 Not Just You is not yet listed on the Cursor Marketplace. Cursor now accepts
 community plugin submissions, but listings require Cursor review. Until the
 listing is approved, install the published package into Cursor's local plugin
-directory, then restart Cursor or run **Developer: Reload Window**.
+directory, then restart Cursor or run **Developer: Reload Window**. Enterprise
+teams may need an admin to allow local plugins.
 
 ```bash
 mkdir -p ~/.cursor/plugins/local/notjustyou
@@ -23,14 +29,13 @@ tar -xzf notjustyou-cursor-plugin-0.1.5.tgz -C ~/.cursor/plugins/local/notjustyo
 rm notjustyou-cursor-plugin-0.1.5.tgz
 ```
 
-For local development from a Not Just You checkout, symlink the package root
-instead:
-
-From the Not Just You repository:
+For local development, copy the package root from the Not Just You repository
+and copy it again after each change. The app skips symlinks that point outside
+`~/.cursor/plugins/local`.
 
 ```bash
-mkdir -p ~/.cursor/plugins/local
-ln -s "$(pwd)/packages/notjustyou-cursor-plugin" ~/.cursor/plugins/local/notjustyou
+mkdir -p ~/.cursor/plugins/local/notjustyou
+cp -R packages/notjustyou-cursor-plugin/. ~/.cursor/plugins/local/notjustyou/
 ```
 
 ## Optional Local Hook Reporting

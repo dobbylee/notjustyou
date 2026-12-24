@@ -23,12 +23,12 @@ Ask for explicit confirmation before enabling or disabling reporting.
 
 If the user confirms enablement, call:
 
-`mcp__plugin_notjustyou_status__enable_reporting` with `surface: "cursor"` and
+the bundled Not Just You MCP tool `enable_reporting` with `surface: "cursor"` and
 `confirmed: true`.
 
 If the user confirms disabling reporting, call:
 
-`mcp__plugin_notjustyou_status__disable_reporting` with `surface: "cursor"` and
+the bundled Not Just You MCP tool `disable_reporting` with `surface: "cursor"` and
 `confirmed: true`.
 
 If the setup MCP tools are unavailable, show the fallback commands:

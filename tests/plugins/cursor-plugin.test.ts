@@ -206,10 +206,12 @@ describe("Cursor status plugin", () => {
     expect(skill).toContain(
       "disallowed-tools: Bash Read Grep Glob Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch",
     );
+    // Cursor requires a name that matches the skill folder.
+    expect(skill).toContain("\nname: setup-reporting\n");
     expect(skill).toContain("Ask for explicit confirmation before enabling or disabling reporting");
     expect(skill).toContain("allowed-tools: mcp__plugin_notjustyou_status__get_reporting_setup_state mcp__plugin_notjustyou_status__enable_reporting mcp__plugin_notjustyou_status__disable_reporting");
-    expect(skill).toContain("mcp__plugin_notjustyou_status__enable_reporting");
-    expect(skill).toContain("mcp__plugin_notjustyou_status__disable_reporting");
+    expect(skill).toContain("MCP tool `enable_reporting`");
+    expect(skill).toContain("MCP tool `disable_reporting`");
     expect(skill).toContain('surface: "cursor"');
     expect(skill).toContain("confirmed: true");
     expect(skill).toContain("npx -y @notjustyou/cli@0.3.7 enable cursor");
@@ -232,8 +234,8 @@ describe("Cursor status plugin", () => {
     expect(packageJson.files).toContain("commands");
     expect(command).toContain("name: setup-reporting");
     expect(command).toContain("Ask for explicit confirmation before enabling or disabling reporting");
-    expect(command).toContain("mcp__plugin_notjustyou_status__enable_reporting");
-    expect(command).toContain("mcp__plugin_notjustyou_status__disable_reporting");
+    expect(command).toContain("MCP tool `enable_reporting`");
+    expect(command).toContain("MCP tool `disable_reporting`");
     expect(command).toContain("npx -y @notjustyou/cli@0.3.7 enable cursor");
     expect(command).toContain("Never reveal `collectorToken`");
     expect(command).toContain("raw config JSON");
