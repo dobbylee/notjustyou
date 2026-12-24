@@ -162,7 +162,7 @@ describe("Claude Code status plugin", () => {
   );
 
   it.each([
-    ["account_on_hold", "auth_error"],
+    ["authentication_failed", "auth_error"],
     ["cloud_credential_error", "auth_error"],
     ["server_error", "error"],
   ])("classifies the %s stop failure as %s", (error, symptom) => {
@@ -176,6 +176,19 @@ describe("Claude Code status plugin", () => {
       errorCode: `claude_${error}`,
     });
   });
+
+  it.each(["billing_error", "account_on_hold"])(
+    "does not report the account-only %s failure",
+    (error) => {
+      const result = runHookScript("hooks/forward-local-hook.mjs", {
+        hook_event_name: "StopFailure",
+        error,
+      });
+
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe("");
+    },
+  );
 
   it("ignores failures when another tool runs the Claude Code hooks", () => {
     const result = runHookScript(

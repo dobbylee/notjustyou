@@ -179,14 +179,14 @@ describe("recordAiCall", () => {
 
   it("reads the API type from the body kept by older Anthropic SDKs", () => {
     const error = Object.assign(new Error("not collected"), {
-      status: 402,
-      error: { type: "error", error: { type: "billing_error" } },
+      status: 400,
+      error: { type: "error", error: { type: "permission_error" } },
     });
 
     expect(normalizeProviderError("anthropic-claude-api", error)).toEqual({
       symptom: "auth_error",
-      statusCode: 402,
-      errorCode: "billing_error",
+      statusCode: 400,
+      errorCode: "permission_error",
     });
   });
 
@@ -222,19 +222,11 @@ describe("recordAiCall", () => {
     });
   });
 
-  it("maps Anthropic auth and billing errors to auth_error", async () => {
+  it("maps Anthropic auth errors to auth_error", async () => {
     const auth = await captureFailurePayload(
       {
         status: 401,
         type: "authentication_error",
-      },
-      "anthropic-claude-api",
-      ["anthropic-claude-api"],
-    );
-    const billing = await captureFailurePayload(
-      {
-        status: 400,
-        type: "billing_error",
       },
       "anthropic-claude-api",
       ["anthropic-claude-api"],
@@ -245,11 +237,76 @@ describe("recordAiCall", () => {
       statusCode: 401,
       errorCode: "authentication_error",
     });
-    expect(billing).toMatchObject({
-      symptom: "auth_error",
-      statusCode: 400,
-      errorCode: "billing_error",
-    });
+  });
+
+  it.each([
+    ["openai-api", { status: 429, code: "credit_balance_exhausted", type: "insufficient_quota" }],
+    ["openai-api", { status: 429, code: "insufficient_quota" }],
+    ["openai-api", { status: 429, code: "project_spend_limit_exceeded" }],
+    ["openai-api", { status: 429, code: "organization_usage_limit_exceeded" }],
+    ["anthropic-claude-api", { status: 400, type: "billing_error" }],
+    [
+      "anthropic-claude-api",
+      { status: 402, error: { type: "error", error: { type: "billing_error" } } },
+    ],
+    [
+      "anthropic-claude-api",
+      { status: 429, type: "rate_limit_error", errorCode: "enforced_spend_limit_reached" },
+    ],
+    [
+      "anthropic-claude-api",
+      {
+        status: 429,
+        type: "rate_limit_error",
+        error: {
+          type: "error",
+          error: {
+            type: "rate_limit_error",
+            details: { error_code: "enforced_spend_limit_reached" },
+          },
+        },
+      },
+    ],
+    ["google-gemini-api", { status: 402 }],
+  ] as const)("does not report %s billing failures: %j", async (serviceId, shape) => {
+    const fetchMock = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", fetchMock);
+    writeConfig({ serviceIds: [serviceId] });
+    const providerError = Object.assign(new Error("not collected"), shape);
+
+    await expect(
+      recordAiCall({ serviceId }, () => {
+        throw providerError;
+      }),
+    ).rejects.toBe(providerError);
+    await waitForSignalTask();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getSignalQueueSnapshot()).toHaveLength(0);
+  });
+
+  it("still reports an outage whose code mentions billing", () => {
+    expect(
+      normalizeProviderError(
+        "openai-api",
+        Object.assign(new Error("not collected"), {
+          status: 503,
+          code: "billing_service_unavailable",
+        }),
+      ),
+    ).toMatchObject({ symptom: "error", statusCode: 503 });
+  });
+
+  it.each([
+    ["openai-api", { status: 429, code: "rate_limit_exceeded" }],
+    ["openai-api", { status: 429, code: "slow_down", type: "rate_limit_error" }],
+    ["anthropic-claude-api", { status: 429, type: "rate_limit_error" }],
+    ["google-gemini-api", { status: 429, error: { status: "RESOURCE_EXHAUSTED" } }],
+    ["google-gemini-api", { status: 429, code: "quota_exceeded" }],
+  ] as const)("still reports %s throttling: %j", (serviceId, shape) => {
+    expect(
+      normalizeProviderError(serviceId, Object.assign(new Error("not collected"), shape)),
+    ).toMatchObject({ symptom: "rate_limited", statusCode: 429 });
   });
 
   it("maps Gemini quota and rate errors to rate_limited", async () => {

@@ -19,6 +19,10 @@ const NETWORK_ERROR_CODES = new Set([
   "UND_ERR_SOCKET",
 ]);
 const MAX_CAUSE_DEPTH = 5;
+// Matches codes such as insufficient_quota, credit_balance_exhausted,
+// project_spend_limit_exceeded, and billing_error.
+const BILLING_CODE_PATTERN =
+  /billing|credit|payment_required|insufficient_quota|spend_limit|usage_limit_exceeded/i;
 
 export interface NormalizedErrorSignal {
   symptom: SignalSymptom;
@@ -30,10 +34,13 @@ export function normalizeOpenAiError(error: unknown): NormalizedErrorSignal {
   return normalizeByProvider("openai-api", error);
 }
 
+// Returns null for billing failures: they concern one account, not the service.
 export function normalizeProviderError(
   serviceId: SupportedServiceId,
   error: unknown,
-): NormalizedErrorSignal {
+): NormalizedErrorSignal | null {
+  if (isBillingError(error)) return null;
+
   return normalizeByProvider(serviceId, error);
 }
 
@@ -68,7 +75,7 @@ function normalizeByProvider(
   if (
     statusCode === 401 ||
     statusCode === 403 ||
-    (serviceId === "anthropic-claude-api" && isAnthropicAuthOrBillingCode(errorCode))
+    (serviceId === "anthropic-claude-api" && isAnthropicAuthCode(errorCode))
   ) {
     return {
       symptom: "auth_error",
@@ -86,6 +93,29 @@ function normalizeByProvider(
     ...(statusCode ? { statusCode } : {}),
     ...(errorCode ? { errorCode } : {}),
   };
+}
+
+function isBillingError(error: unknown) {
+  if (!error || typeof error !== "object") return false;
+  const statusCode = readStatusCode(error);
+  if (statusCode === 402) return true;
+  // A provider outage stays reportable even if its code mentions billing.
+  if (statusCode && statusCode >= 500) return false;
+
+  const record = error as Record<string, unknown>;
+  const nested = readNestedValue(record.error, "error");
+  // Check every field: OpenAI pairs a specific code with a broad type, and
+  // Anthropic reports a spend cap as rate_limit_error with a separate code.
+  return [
+    record.code,
+    record.type,
+    record.errorCode,
+    readNestedValue(record.error, "code"),
+    readNestedValue(record.error, "type"),
+    readNestedValue(nested, "code"),
+    readNestedValue(nested, "type"),
+    readNestedValue(readNestedValue(nested, "details"), "error_code"),
+  ].some((value) => typeof value === "string" && BILLING_CODE_PATTERN.test(value));
 }
 
 function readStatusCode(error: unknown) {
@@ -204,15 +234,10 @@ function isRateLimitedCode(errorCode: string | undefined) {
   );
 }
 
-function isAnthropicAuthOrBillingCode(errorCode: string | undefined) {
+function isAnthropicAuthCode(errorCode: string | undefined) {
   if (!errorCode) return false;
   const normalized = errorCode.toLowerCase();
-  return (
-    normalized.includes("auth") ||
-    normalized.includes("permission") ||
-    normalized.includes("billing") ||
-    normalized.includes("credit")
-  );
+  return normalized.includes("auth") || normalized.includes("permission");
 }
 
 function isGeminiModelUnavailable(statusCode: number | undefined, errorCode: string | undefined) {

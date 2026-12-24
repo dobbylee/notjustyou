@@ -37,15 +37,17 @@ export async function recordAiCall<T>(
     const durationMs = Date.now() - startedAt;
     const normalized = normalizeProviderError(options.serviceId, error);
 
-    scheduleBestEffort(options, {
-      serviceId: options.serviceId,
-      source: "api_middleware",
-      symptom: normalized.symptom,
-      observedAt: new Date().toISOString(),
-      durationMs,
-      ...(normalized.statusCode ? { statusCode: normalized.statusCode } : {}),
-      ...(normalized.errorCode ? { errorCode: normalized.errorCode } : {}),
-    });
+    if (normalized) {
+      scheduleBestEffort(options, {
+        serviceId: options.serviceId,
+        source: "api_middleware",
+        symptom: normalized.symptom,
+        observedAt: new Date().toISOString(),
+        durationMs,
+        ...(normalized.statusCode ? { statusCode: normalized.statusCode } : {}),
+        ...(normalized.errorCode ? { errorCode: normalized.errorCode } : {}),
+      });
+    }
 
     throw error;
   }

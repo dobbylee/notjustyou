@@ -12,13 +12,13 @@ const RECEIVER_HEALTH = {
   name: "notjustyou-hook-receiver",
 };
 
+// billing_error and account_on_hold are left out on purpose: they concern one
+// account, not the service.
 const STOP_FAILURE_SYMPTOMS = new Map([
   ["rate_limit", "rate_limited"],
   ["overloaded", "error"],
   ["authentication_failed", "auth_error"],
   ["oauth_org_not_allowed", "auth_error"],
-  ["account_on_hold", "auth_error"],
-  ["billing_error", "auth_error"],
   ["cloud_credential_error", "auth_error"],
   ["invalid_request", "error"],
   ["model_not_found", "model_unavailable"],
