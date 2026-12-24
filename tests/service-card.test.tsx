@@ -16,6 +16,7 @@ const service: ServiceSurface = {
   officialStatusRef: {
     providerId: "anthropic",
     kind: "statuspage_component",
+    componentId: "yyzkbfz2thpt",
     componentName: "Claude Code",
   },
   reportOptions: REPORT_STATUSES,

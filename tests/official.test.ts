@@ -6,137 +6,70 @@ import {
   getStatuspageProviderAdvisories,
   getWorstStatuspageComponent,
 } from "@/lib/official/statuspage";
-import type { OfficialProviderStatus } from "@/lib/official/types";
+import type { OfficialOverallStatus, OfficialProviderStatus } from "@/lib/official/types";
 
 describe("official status helpers", () => {
-  it("matches Statuspage components by name", () => {
-    const status: OfficialProviderStatus = {
-      providerId: "cursor",
-      overall: "operational",
-      source: "official",
-      updatedAt: "2026-05-09T00:00:00.000Z",
-      components: [
-        {
-          id: "cursor-ide",
-          name: "IDE",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-      ],
-    };
-
-    expect(findStatuspageComponent(status, "ide")?.name).toBe("IDE");
-  });
-
-  it("matches the Cursor Grok Bot component by name", () => {
-    const status: OfficialProviderStatus = {
-      providerId: "cursor",
-      overall: "operational",
-      source: "official",
-      updatedAt: "2026-09-02T00:00:00.000Z",
-      components: [
-        {
-          id: "cursor-grok-bot",
-          name: "Grok Bot",
-          status: "operational",
-          updatedAt: "2026-09-02T00:00:00.000Z",
-        },
-      ],
-    };
-
-    expect(findStatuspageComponent(status, "grok bot")?.name).toBe("Grok Bot");
-  });
-
-  it("matches Claude official components by name", () => {
-    const status: OfficialProviderStatus = {
-      providerId: "anthropic",
-      overall: "operational",
-      source: "official",
-      updatedAt: "2026-05-09T00:00:00.000Z",
-      components: [
-        {
-          id: "claude-ai",
-          name: "claude.ai",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-        {
-          id: "claude-cowork",
-          name: "Claude Cowork",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-      ],
-    };
-
-    expect(findStatuspageComponent(status, "claude.ai")?.status).toBe(
-      "operational",
-    );
-    expect(findStatuspageComponent(status, "Claude Cowork")?.status).toBe(
-      "operational",
-    );
-  });
-
-  it("matches OpenAI official components by name", () => {
-    const status: OfficialProviderStatus = {
-      providerId: "openai",
-      overall: "operational",
-      source: "official",
-      updatedAt: "2026-05-09T00:00:00.000Z",
-      components: [
-        {
-          id: "openai-app",
-          name: "Codex in ChatGPT Desktop",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-        {
-          id: "openai-conversations",
-          name: "Conversations",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-        {
-          id: "openai-chatgpt-work",
-          name: "ChatGPT Work",
-          status: "operational",
-          updatedAt: "2026-09-02T00:00:00.000Z",
-        },
-        {
-          id: "openai-chat-completions",
-          name: "Chat Completions",
-          status: "operational",
-          updatedAt: "2026-05-09T00:00:00.000Z",
-        },
-        {
-          id: "openai-responses",
-          name: "Responses",
-          status: "degraded",
-          updatedAt: "2026-05-09T00:01:00.000Z",
-        },
-      ],
-    };
+  it("keeps matching a component by id after the provider renames it", () => {
+    const status = providerStatus("cursor", [
+      ["vsny1qv7v86c", "Grok Build: Terminal UI"],
+    ]);
 
     expect(
-      findStatuspageComponent(status, "Codex in ChatGPT Desktop")?.status,
-    ).toBe("operational");
-    expect(findStatuspageComponent(status, "Conversations")?.status).toBe(
-      "operational",
-    );
-    expect(findStatuspageComponent(status, "ChatGPT Work")?.status).toBe(
-      "operational",
-    );
-    expect(findStatuspageComponent(status, "Chat Completions")?.status).toBe(
-      "operational",
-    );
-    const apiComponents = findStatuspageComponents(status, [
-      "Chat Completions",
-      "Responses",
+      findStatuspageComponent(status, {
+        componentId: "vsny1qv7v86c",
+        componentName: "CLI",
+      })?.name,
+    ).toBe("Grok Build: Terminal UI");
+  });
+
+  it("prefers the component id over another component with the same name", () => {
+    const status = providerStatus("openai", [
+      ["api-login", "Login"],
+      ["chatgpt-login", "Login"],
     ]);
-    expect(apiComponents).toHaveLength(2);
-    expect(getWorstStatuspageComponent(apiComponents ?? [])?.name).toBe(
-      "Responses",
-    );
+
+    expect(
+      findStatuspageComponent(status, {
+        componentId: "chatgpt-login",
+        componentName: "Login",
+      })?.id,
+    ).toBe("chatgpt-login");
+  });
+
+  it("falls back to the component name when the id is unknown", () => {
+    const status = providerStatus("cursor", [["reissued-id", "IDE"]]);
+
+    expect(
+      findStatuspageComponent(status, {
+        componentId: "rflc60xp5jp2",
+        componentName: "ide",
+      })?.id,
+    ).toBe("reissued-id");
+    expect(
+      findStatuspageComponent(status, {
+        componentId: "missing-id",
+        componentName: "Missing",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("reports the worst status across the components of one surface", () => {
+    const status = providerStatus("openai", [
+      ["chat", "Chat Completions"],
+      ["responses", "Responses", "degraded"],
+    ]);
+    const chat = { componentId: "chat", componentName: "Chat Completions" };
+    const responses = { componentId: "responses", componentName: "Responses" };
+    const components = findStatuspageComponents(status, [chat, responses]);
+
+    expect(components).toHaveLength(2);
+    expect(getWorstStatuspageComponent(components ?? [])?.name).toBe("Responses");
+    expect(
+      findStatuspageComponents(status, [
+        chat,
+        { componentId: "missing", componentName: "Missing" },
+      ]),
+    ).toBeUndefined();
   });
 
   it("preserves active provider advisories without assigning them to a component", () => {
@@ -231,3 +164,23 @@ describe("official status helpers", () => {
     ).toBe("operational");
   });
 });
+
+function providerStatus(
+  providerId: OfficialProviderStatus["providerId"],
+  components: Array<[id: string, name: string, status?: OfficialOverallStatus]>,
+): OfficialProviderStatus {
+  const updatedAt = "2026-12-24T00:00:00.000Z";
+
+  return {
+    providerId,
+    overall: "operational",
+    source: "official",
+    updatedAt,
+    components: components.map(([id, name, status = "operational"]) => ({
+      id,
+      name,
+      status,
+      updatedAt,
+    })),
+  };
+}

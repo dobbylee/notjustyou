@@ -25,6 +25,19 @@ describe("catalog", () => {
     ).toBe(true);
   });
 
+  it("maps each official status component to one surface", () => {
+    const componentIds = CATALOG.flatMap(({ officialStatusRef: ref }) => {
+      if (ref?.kind === "statuspage_component") return [ref.componentId];
+      if (ref?.kind === "statuspage_components") {
+        return ref.components.map((component) => component.componentId);
+      }
+      return [];
+    });
+
+    expect(componentIds.every((id) => id.length > 0)).toBe(true);
+    expect(new Set(componentIds).size).toBe(componentIds.length);
+  });
+
   it("uses the fixed report options for every service", () => {
     expect(
       CATALOG.every((service) =>
@@ -51,7 +64,8 @@ describe("catalog", () => {
     });
     expect(officialRefByServiceId.get("openai-codex-web")).toMatchObject({
       kind: "statuspage_component",
-      componentName: "Codex Web",
+      componentId: "01JVCV8YSWZFRSM1G5CVP253SK",
+      componentName: "Codex on Web",
     });
     expect(officialRefByServiceId.get("openai-codex-vscode")).toMatchObject({
       kind: "statuspage_component",
@@ -71,7 +85,10 @@ describe("catalog", () => {
     });
     expect(officialRefByServiceId.get("openai-api")).toMatchObject({
       kind: "statuspage_components",
-      componentNames: ["Chat Completions", "Responses"],
+      components: [
+        { componentName: "Chat Completions" },
+        { componentName: "Responses" },
+      ],
     });
     expect(officialRefByServiceId.has("openai-codex-desktop")).toBe(false);
     expect(officialRefByServiceId.has("openai-chatgpt-web")).toBe(false);
@@ -199,25 +216,25 @@ describe("catalog", () => {
         id: "cursor-cli",
         name: "Cursor CLI",
         surfaceType: "cli",
-        componentName: "CLI",
+        componentName: "Grok Build: Terminal UI",
       },
       {
         id: "cursor-cloud-agents",
         name: "Cursor Cloud Agents",
         surfaceType: "code",
-        componentName: "Cloud Agents",
+        componentName: "Grok Build: Cloud Agents",
       },
       {
         id: "cursor-review-agents",
         name: "Cursor Review Agents",
         surfaceType: "code",
-        componentName: "Review Agents",
+        componentName: "Grok Build: Review Agents",
       },
       {
         id: "cursor-automations",
         name: "Cursor Automations",
         surfaceType: "code",
-        componentName: "Automations",
+        componentName: "Grok Build: Automations",
       },
       {
         id: "cursor-origin",

@@ -19,16 +19,22 @@ export type StatuspageProviderId = Extract<
   "anthropic" | "openai" | "cursor"
 >;
 
+// Providers rename components but keep their ids. The name is a fallback for a
+// status page that reissues ids.
+export interface StatuspageComponentRef {
+  componentId: string;
+  componentName: string;
+}
+
 export type OfficialStatusRef =
-  | {
+  | ({
       providerId: StatuspageProviderId;
       kind: "statuspage_component";
-      componentName: string;
-    }
+    } & StatuspageComponentRef)
   | {
       providerId: StatuspageProviderId;
       kind: "statuspage_components";
-      componentNames: readonly string[];
+      components: readonly StatuspageComponentRef[];
     }
   | {
       providerId: "google";
@@ -83,6 +89,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "anthropic",
       kind: "statuspage_component",
+      componentId: "yyzkbfz2thpt",
       componentName: "Claude Code",
     },
     reportOptions: REPORT_STATUSES,
@@ -95,6 +102,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "anthropic",
       kind: "statuspage_component",
+      componentId: "rwppv331jlwc",
       componentName: "claude.ai",
     },
     reportOptions: REPORT_STATUSES,
@@ -107,6 +115,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "anthropic",
       kind: "statuspage_component",
+      componentId: "bpp5gb3hpjcl",
       componentName: "Claude Cowork",
     },
     reportOptions: REPORT_STATUSES,
@@ -119,6 +128,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "anthropic",
       kind: "statuspage_component",
+      componentId: "k8w3r06qmzrp",
       componentName: "Claude API (api.anthropic.com)",
     },
     reportOptions: REPORT_STATUSES,
@@ -131,6 +141,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01KMKFAMWKNQ84Z1766MV08ZDE",
       componentName: "CLI",
     },
     reportOptions: REPORT_STATUSES,
@@ -143,6 +154,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01KMKFAMWKQ81YWSE1Z18R6VHR",
       componentName: "Codex in ChatGPT Desktop",
     },
     reportOptions: REPORT_STATUSES,
@@ -155,7 +167,8 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
-      componentName: "Codex Web",
+      componentId: "01JVCV8YSWZFRSM1G5CVP253SK",
+      componentName: "Codex on Web",
     },
     dashboardVisibility: "hidden",
     reportOptions: REPORT_STATUSES,
@@ -168,6 +181,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01KMP3KP5M8X0EBTVW6KN327EE",
       componentName: "VS Code extension",
     },
     dashboardVisibility: "hidden",
@@ -181,6 +195,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01JMXBNJXGV1T5GT2M9XA83XNG",
       componentName: "Conversations",
     },
     reportOptions: REPORT_STATUSES,
@@ -193,6 +208,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01KX45G1SH21AX5DT93D4HMF0P",
       componentName: "ChatGPT Work",
     },
     reportOptions: REPORT_STATUSES,
@@ -205,6 +221,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_component",
+      componentId: "01KMP3KP5MGE23B80K1EK4S8PV",
       componentName: "Codex API",
     },
     dashboardVisibility: "hidden",
@@ -218,7 +235,10 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "openai",
       kind: "statuspage_components",
-      componentNames: ["Chat Completions", "Responses"],
+      components: [
+        { componentId: "01JMXBRMFE6N2NNT7DG6XZQ6PW", componentName: "Chat Completions" },
+        { componentId: "01JP8CD9JR3HR6Y7G4Q75N4DVW", componentName: "Responses" },
+      ],
     },
     reportOptions: REPORT_STATUSES,
   },
@@ -284,6 +304,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
+      componentId: "rflc60xp5jp2",
       componentName: "IDE",
     },
     reportOptions: REPORT_STATUSES,
@@ -296,7 +317,8 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
-      componentName: "CLI",
+      componentId: "vsny1qv7v86c",
+      componentName: "Grok Build: Terminal UI",
     },
     reportOptions: REPORT_STATUSES,
   },
@@ -308,7 +330,8 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
-      componentName: "Cloud Agents",
+      componentId: "mwv1g9sc7kdh",
+      componentName: "Grok Build: Cloud Agents",
     },
     reportOptions: REPORT_STATUSES,
   },
@@ -320,7 +343,8 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
-      componentName: "Review Agents",
+      componentId: "2x2chyqwmkzl",
+      componentName: "Grok Build: Review Agents",
     },
     dashboardVisibility: "hidden",
     reportOptions: REPORT_STATUSES,
@@ -333,7 +357,8 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
-      componentName: "Automations",
+      componentId: "k0trcq273dr6",
+      componentName: "Grok Build: Automations",
     },
     dashboardVisibility: "hidden",
     reportOptions: REPORT_STATUSES,
@@ -346,6 +371,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
+      componentId: "xwjpvdf81qh9",
       componentName: "Origin",
     },
     dashboardVisibility: "hidden",
@@ -359,6 +385,7 @@ export const CATALOG = [
     officialStatusRef: {
       providerId: "cursor",
       kind: "statuspage_component",
+      componentId: "sm5wkcnqkvr9",
       componentName: "Grok Bot",
     },
     reportOptions: REPORT_STATUSES,

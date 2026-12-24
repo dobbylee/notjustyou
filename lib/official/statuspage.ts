@@ -1,4 +1,4 @@
-import type { StatuspageProviderId } from "../catalog";
+import type { StatuspageComponentRef, StatuspageProviderId } from "../catalog";
 import type {
   OfficialComponentStatus,
   OfficialOverallStatus,
@@ -71,21 +71,24 @@ async function fetchStatuspageJson<T>(url: string): Promise<T> {
 
 export function findStatuspageComponent(
   status: OfficialProviderStatus,
-  componentName: string,
+  ref: StatuspageComponentRef,
 ): OfficialComponentStatus | undefined {
-  const expectedName = normalizeComponentName(componentName);
+  const expectedName = normalizeComponentName(ref.componentName);
 
-  return status.components.find(
-    (component) => normalizeComponentName(component.name) === expectedName,
+  return (
+    status.components.find((component) => component.id === ref.componentId) ??
+    status.components.find(
+      (component) => normalizeComponentName(component.name) === expectedName,
+    )
   );
 }
 
 export function findStatuspageComponents(
   status: OfficialProviderStatus,
-  componentNames: readonly string[],
+  refs: readonly StatuspageComponentRef[],
 ): OfficialComponentStatus[] | undefined {
-  const components = componentNames.map((componentName) =>
-    findStatuspageComponent(status, componentName),
+  const components = refs.map((ref) =>
+    findStatuspageComponent(status, ref),
   );
 
   return components.every(
