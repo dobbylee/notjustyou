@@ -58,6 +58,9 @@ For local development, set `NOTJUSTYOU_BASE_URL` to your local app URL:
 - `enable_reporting`
 - `disable_reporting`
 
+The server speaks MCP protocol 2026-07-28 and also accepts earlier clients that
+open with `initialize`.
+
 Status tools are read-only and do not require collector credentials.
 The setup tools are local-only write tools: after explicit user confirmation,
 they can register a `cli_hook` collector, save the token in the local Not Just

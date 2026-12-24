@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer, type StandardSchemaWithJSON } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import {
   getRemoteRecentSignals,
@@ -124,6 +124,7 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
       version: SERVER_VERSION,
     },
     {
+      capabilities: { tools: { listChanged: false } },
       instructions:
         "Use these read-only tools to check public AI service status. Keep official status, community reports, and installed-client signals separate. Do not claim a confirmed outage from one source alone.",
     },
@@ -133,14 +134,14 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
     "list_surfaces",
     {
       ...toolMetadata("list_surfaces"),
-      inputSchema: z.strictObject({
+      inputSchema: withoutDialect(z.strictObject({
         provider: z
           .string()
           .min(1)
           .optional()
           .describe("Optional provider id such as openai, anthropic, google, or cursor for Grok Build (formerly Cursor)."),
-      }),
-      outputSchema: {
+      })),
+      outputSchema: withoutDialect(z.object({
         surfaces: z.array(
           z.object({
             serviceId: z.string(),
@@ -152,7 +153,7 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
         ),
         providerAdvisories: z.array(advisorySchema),
         sources: sourceAvailabilitySchema,
-      },
+      })),
     },
     async ({ provider }) =>
       runStatusOperation(() => listRemoteSurfaces(baseUrl, provider)),
@@ -162,10 +163,10 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
     "get_surface_status",
     {
       ...toolMetadata("get_surface_status"),
-      inputSchema: z.strictObject({
+      inputSchema: withoutDialect(z.strictObject({
         serviceId: z.string().min(1).describe("Service id, for example openai-api."),
-      }),
-      outputSchema: {
+      })),
+      outputSchema: withoutDialect(z.object({
         serviceId: z.string(),
         found: z.boolean(),
         community: communitySchema,
@@ -173,7 +174,7 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
         official: officialSchema,
         providerAdvisories: z.array(advisorySchema),
         sources: sourceAvailabilitySchema,
-      },
+      })),
     },
     async ({ serviceId }) =>
       runStatusOperation(() => getRemoteSurfaceStatus(baseUrl, serviceId)),
@@ -183,7 +184,7 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
     "get_recent_signals",
     {
       ...toolMetadata("get_recent_signals"),
-      inputSchema: z.strictObject({
+      inputSchema: withoutDialect(z.strictObject({
         serviceId: z.string().min(1).describe("Service id, for example openai-api."),
         windowMinutes: z
           .number()
@@ -192,13 +193,13 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
           .max(60)
           .optional()
           .describe("Recent signal window in minutes, from 1 to 60."),
-      }),
-      outputSchema: {
+      })),
+      outputSchema: withoutDialect(z.object({
         serviceId: z.string(),
         windowMinutes: z.number(),
         installedSignalsAvailable: z.boolean(),
         installedSignals: installedSignalsSchema,
-      },
+      })),
     },
     async ({ serviceId, windowMinutes }) =>
       runStatusOperation(() =>
@@ -210,8 +211,8 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
     "explain_privacy",
     {
       ...toolMetadata("explain_privacy"),
-      inputSchema: z.strictObject({}),
-      outputSchema: {
+      inputSchema: withoutDialect(z.strictObject({})),
+      outputSchema: withoutDialect(z.object({
         remoteStatusOnly: z.boolean(),
         readOnlyStatusTools: z.boolean(),
         toolSubmitsSignals: z.boolean(),
@@ -225,12 +226,34 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
           clientAddressHashCounterRetentionSeconds: z.number(),
         }),
         doesNotCollect: z.array(z.string()),
-      },
+      })),
     },
     async () => jsonResult(privacyResult),
   );
 
   return server;
+}
+
+// Drops the "$schema" marker: clients with an older default JSON Schema dialect
+// fail on the 2020-12 one, and these schemas mean the same in both.
+function withoutDialect<Input, Output>(
+  schema: StandardSchemaWithJSON<Input, Output>,
+): StandardSchemaWithJSON<Input, Output> {
+  const standard = schema["~standard"];
+  const convert =
+    (io: "input" | "output"): typeof standard.jsonSchema.input =>
+    (options) => {
+      const jsonSchema = { ...standard.jsonSchema[io](options) };
+      delete jsonSchema.$schema;
+      return jsonSchema;
+    };
+
+  return {
+    "~standard": {
+      ...standard,
+      jsonSchema: { input: convert("input"), output: convert("output") },
+    },
+  };
 }
 
 function toolMetadata(name: StatusToolName) {

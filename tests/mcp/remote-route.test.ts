@@ -96,6 +96,7 @@ describe("remote status MCP route", () => {
           type: "object",
         },
       });
+      expect(JSON.stringify(tool)).not.toContain("$schema");
     }
   });
 
@@ -321,6 +322,42 @@ describe("remote status MCP route", () => {
     });
     expect(JSON.stringify(payload.result)).toContain("Unrecognized key");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses subscriptions instead of holding a function open", async () => {
+    const response = await POST(
+      mcpRequest(
+        {
+          jsonrpc: "2.0",
+          id: 42,
+          method: "subscriptions/listen",
+          params: {
+            notifications: { toolsListChanged: true },
+            _meta: {
+              "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+              "io.modelcontextprotocol/clientCapabilities": {},
+            },
+          },
+        },
+        {
+          "mcp-protocol-version": "2026-07-28",
+          "mcp-method": "subscriptions/listen",
+        },
+      ),
+    );
+
+    expect(response.headers.get("content-type")).toContain("application/json");
+    await expect(response.json()).resolves.toMatchObject({
+      id: 42,
+      error: { message: "Subscription limit reached" },
+    });
+  });
+
+  it("allows the 2026-07-28 request headers across origins", () => {
+    const allowed = OPTIONS().headers.get("access-control-allow-headers");
+
+    expect(allowed).toContain("mcp-method");
+    expect(allowed).toContain("mcp-name");
   });
 
   it("applies the trusted-client request budget before handling a call", async () => {

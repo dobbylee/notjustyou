@@ -135,8 +135,11 @@ dependency vulnerability assessment.
 
 `POST /mcp` exposes the public, authentication-free status-only MCP server used
 for Plugins Directory review. It uses stateless Streamable HTTP and advertises
-only four read-only tools. Local reporting setup remains available only through
-the separately installed stdio MCP package.
+only four read-only tools. It serves protocol 2026-07-28 and earlier clients
+that open with `initialize`, always as plain JSON responses. The tool list is
+fixed, so subscriptions are refused rather than holding a function open. Local
+reporting setup remains available only through the separately installed stdio
+MCP package.
 
 The application applies per-client and per-instance one-minute request budgets
 using the trusted Vercel address boundary. Before enabling the endpoint in
