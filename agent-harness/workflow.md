@@ -6,6 +6,7 @@
 - Subagents edit the main working tree unless isolated in a worktree, so isolate any that write. Use `claude --bg` for long or parallel work.
 - Any goal can be delegated, not only implementation. Production checks are read-only.
 - State the goal, scope, base revision, acceptance checks, and what to return. Workers report back when they need an approval instead of acting.
+- Workers may commit to their own worktree branch without review; when the change needs one, the root gets the independent review before integrating it.
 
 ## Worktrees
 
