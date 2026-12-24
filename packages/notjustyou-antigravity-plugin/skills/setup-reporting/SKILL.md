@@ -21,7 +21,7 @@ Before enabling reporting, explain that:
 Never read, print, quote, summarize, or display the local Not Just You config
 file. Never reveal `collectorToken`, collector token values, `collectorId`, or
 raw config JSON in any response. If the user asks to inspect setup state, call
-`mcp__plugin_notjustyou_status__get_reporting_setup_state` and summarize only:
+the bundled Not Just You MCP tool `get_reporting_setup_state` and summarize only:
 configured, enabled, selected surface, source, local hook opt-in state, and
 whether other Not Just You hook surfaces are enabled.
 
@@ -39,17 +39,17 @@ Ask for explicit confirmation before enabling or disabling reporting.
 
 If the user confirms enablement, call:
 
-`mcp__plugin_notjustyou_status__enable_reporting` with the selected
+the bundled Not Just You MCP tool `enable_reporting` with the selected
 `surface` and `confirmed: true`.
 
 If the user confirms disabling reporting, call:
 
-`mcp__plugin_notjustyou_status__disable_reporting` with the selected
+the bundled Not Just You MCP tool `disable_reporting` with the selected
 `surface` and `confirmed: true`.
 
 If the user asks whether reporting is configured or enabled, call:
 
-`mcp__plugin_notjustyou_status__get_reporting_setup_state` with the selected
+the bundled Not Just You MCP tool `get_reporting_setup_state` with the selected
 `surface`.
 
 If the setup MCP tools are unavailable, tell the user the fallback commands are:

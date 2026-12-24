@@ -54,17 +54,15 @@ Workspace level:
 .agents/plugins/notjustyou/
 ```
 
-Global Antigravity 2.0 or IDE level:
+Global level, shared by Antigravity CLI, Antigravity 2.0, and Antigravity IDE,
+and also where `agy plugin install` puts the plugin:
 
 ```text
 ~/.gemini/config/plugins/notjustyou/
 ```
 
-Antigravity CLI stages installed plugins under:
-
-```text
-~/.gemini/antigravity-cli/plugins/notjustyou/
-```
+Recent Antigravity versions can keep a new plugin off until you review it. If
+the plugin shows `needs review`, open the plugin list and approve it.
 
 ## Privacy Boundary
 
@@ -82,11 +80,11 @@ must not read, print, summarize, or display raw config JSON, `collectorToken`,
 collector token values, or `collectorId`. Use the bundled reporting setup tools
 for state summaries instead of inspecting config files.
 
-Antigravity hook input can include conversation ids, workspace paths, transcript
-paths, artifact paths, tool arguments, and error strings. This plugin checks
-local opt-in config before reading hook stdin. After opt-in, the hook script
-forwards only an allowlisted local envelope to the localhost Not Just You
-receiver:
+Antigravity hook input can include the last user prompt, conversation ids,
+workspace paths, transcript paths, artifact paths, tool arguments, and error
+strings. This plugin checks local opt-in config before reading hook stdin. After
+opt-in, the hook script forwards only an allowlisted local envelope to the
+localhost Not Just You receiver:
 
 - `hook_event_name`
 - `service_id`
