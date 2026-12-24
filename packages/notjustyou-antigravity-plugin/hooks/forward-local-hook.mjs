@@ -12,6 +12,9 @@ const ANTIGRAVITY_SERVICE_IDS = new Set([
 ]);
 const RECEIVER_URL =
   process.env.NOTJUSTYOU_HOOK_RECEIVER_URL ?? "http://127.0.0.1:8765/hook";
+// Hook input carries the last user prompt, so it can be long. The prompt is read
+// only to parse the JSON and never leaves this process.
+const MAX_STDIN_BYTES = 1024 * 1024;
 const RECEIVER_HEALTH = {
   ok: true,
   name: "notjustyou-hook-receiver",
@@ -95,10 +98,15 @@ export function toRawAntigravityHookEnvelope(input, hookEventName, serviceId) {
 
   if (input.fullyIdle !== true) return null;
 
-  const terminationReason =
-    input.terminationReason === "error" ? "error" : undefined;
+  // Antigravity sends upper-case reasons such as ERROR and USER_CANCELED. Only an
+  // error counts, even when another reason comes with error text.
+  const reason =
+    typeof input.terminationReason === "string"
+      ? input.terminationReason.toLowerCase()
+      : "";
   const hasError = typeof input.error === "string" && input.error.length > 0;
-  if (terminationReason !== "error" && !hasError) return null;
+  if (reason ? reason !== "error" : !hasError) return null;
+  const terminationReason = reason === "error" ? "error" : undefined;
 
   return {
     rawHook: "antigravity",
@@ -119,7 +127,7 @@ async function readStdinJson() {
   let body = "";
   for await (const chunk of process.stdin) {
     body += String(chunk);
-    if (Buffer.byteLength(body, "utf8") > 8192) return null;
+    if (Buffer.byteLength(body, "utf8") > MAX_STDIN_BYTES) return null;
   }
 
   try {

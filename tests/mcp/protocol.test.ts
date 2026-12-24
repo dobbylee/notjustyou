@@ -43,6 +43,71 @@ describe("MCP JSON-RPC protocol", () => {
     });
   });
 
+  it("identifies itself in 2026-07-28 results", async () => {
+    await expect(
+      handleJsonRpcMessage(modernRequest("server/discover")),
+    ).resolves.toMatchObject({
+      result: {
+        resultType: "complete",
+        supportedVersions: ["2026-07-28"],
+        capabilities: { tools: { listChanged: false } },
+        _meta: { "io.modelcontextprotocol/serverInfo": { name: "notjustyou-mcp" } },
+      },
+    });
+  });
+
+  it("names the supported version when a request asks for another one", async () => {
+    await expect(
+      handleJsonRpcMessage(modernRequest("tools/list", "2099-01-01")),
+    ).resolves.toMatchObject({
+      error: {
+        code: -32022,
+        data: { supported: ["2026-07-28"], requested: "2099-01-01" },
+      },
+    });
+  });
+
+  it("rejects 2026-07-28 requests without the required metadata", async () => {
+    const withoutCapabilities = modernRequest("tools/list");
+    delete (withoutCapabilities.params._meta as Record<string, unknown>)[
+      "io.modelcontextprotocol/clientCapabilities"
+    ];
+
+    for (const request of [
+      withoutCapabilities,
+      { jsonrpc: "2.0", id: 1, method: "server/discover" },
+    ]) {
+      await expect(handleJsonRpcMessage(request)).resolves.toMatchObject({
+        error: { code: -32602 },
+      });
+    }
+  });
+
+  it("lets a 2026-07-28 client correct bad arguments but not an unknown tool", async () => {
+    const call = (name: string, args: Record<string, unknown>) => {
+      const request = modernRequest("tools/call");
+      return handleJsonRpcMessage({
+        ...request,
+        params: { ...request.params, name, arguments: args },
+      });
+    };
+
+    await expect(
+      call("get_surface_status", { serviceId: "openai-api", extra: 1 }),
+    ).resolves.toMatchObject({ result: { isError: true, resultType: "complete" } });
+    await expect(call("missing_tool", {})).resolves.toMatchObject({
+      error: { code: -32602 },
+    });
+  });
+
+  it("does not offer methods that 2026-07-28 removed", async () => {
+    for (const method of ["ping", "initialize", "subscriptions/listen"]) {
+      await expect(
+        handleJsonRpcMessage(modernRequest(method)),
+      ).resolves.toMatchObject({ error: { code: -32601 } });
+    }
+  });
+
   it("returns MCP tool schemas", async () => {
     const response = await handleJsonRpcMessage({
       jsonrpc: "2.0",
@@ -260,6 +325,20 @@ describe("MCP JSON-RPC protocol", () => {
     expect(isDirectRun(pathToFileURL(target).href, "not-a-file")).toBe(false);
   });
 });
+
+function modernRequest(method: string, version = "2026-07-28") {
+  return {
+    jsonrpc: "2.0",
+    id: 1,
+    method,
+    params: {
+      _meta: {
+        "io.modelcontextprotocol/protocolVersion": version,
+        "io.modelcontextprotocol/clientCapabilities": {},
+      },
+    },
+  };
+}
 
 function jsonResponse(body: unknown) {
   return new Response(JSON.stringify(body), {

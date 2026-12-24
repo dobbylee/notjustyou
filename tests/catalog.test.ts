@@ -25,6 +25,19 @@ describe("catalog", () => {
     ).toBe(true);
   });
 
+  it("maps each official status component to one surface", () => {
+    const componentIds = CATALOG.flatMap(({ officialStatusRef: ref }) => {
+      if (ref?.kind === "statuspage_component") return [ref.componentId];
+      if (ref?.kind === "statuspage_components") {
+        return ref.components.map((component) => component.componentId);
+      }
+      return [];
+    });
+
+    expect(componentIds.every((id) => id.length > 0)).toBe(true);
+    expect(new Set(componentIds).size).toBe(componentIds.length);
+  });
+
   it("uses the fixed report options for every service", () => {
     expect(
       CATALOG.every((service) =>
@@ -51,7 +64,8 @@ describe("catalog", () => {
     });
     expect(officialRefByServiceId.get("openai-codex-web")).toMatchObject({
       kind: "statuspage_component",
-      componentName: "Codex Web",
+      componentId: "01JVCV8YSWZFRSM1G5CVP253SK",
+      componentName: "Codex on Web",
     });
     expect(officialRefByServiceId.get("openai-codex-vscode")).toMatchObject({
       kind: "statuspage_component",
@@ -71,7 +85,10 @@ describe("catalog", () => {
     });
     expect(officialRefByServiceId.get("openai-api")).toMatchObject({
       kind: "statuspage_components",
-      componentNames: ["Chat Completions", "Responses"],
+      components: [
+        { componentName: "Chat Completions" },
+        { componentName: "Responses" },
+      ],
     });
     expect(officialRefByServiceId.has("openai-codex-desktop")).toBe(false);
     expect(officialRefByServiceId.has("openai-chatgpt-web")).toBe(false);
@@ -119,7 +136,12 @@ describe("catalog", () => {
           service.providerId === "cursor" &&
           service.dashboardVisibility !== "hidden",
       ).map((service) => service.name),
-    ).toEqual(["Cursor IDE", "Cursor CLI", "Cursor Cloud Agents", "Grok Bot"]);
+    ).toEqual([
+      "Grok Build IDE",
+      "Grok Build TUI",
+      "Grok Build Cloud Agents",
+      "Grok Bot",
+    ]);
   });
 
   it("keeps the Google service catalog organized by current surfaces", () => {
@@ -137,7 +159,7 @@ describe("catalog", () => {
       },
       {
         id: "google-antigravity",
-        name: "Antigravity 2.0",
+        name: "Antigravity App",
         surfaceType: "app",
       },
       {
@@ -157,7 +179,7 @@ describe("catalog", () => {
       },
       {
         id: "google-vertex-gemini-api",
-        name: "Vertex Gemini API",
+        name: "Gemini on Agent Platform",
         surfaceType: "api",
       },
     ]);
@@ -171,7 +193,7 @@ describe("catalog", () => {
         ?.officialStatusRef,
     ).toMatchObject({
       kind: "google_cloud_product",
-      productName: "Vertex Gemini API",
+      productName: "Gemini on Agent Platform",
     });
   });
 
@@ -191,37 +213,37 @@ describe("catalog", () => {
     ).toEqual([
       {
         id: "cursor-ide",
-        name: "Cursor IDE",
+        name: "Grok Build IDE",
         surfaceType: "ide",
         componentName: "IDE",
       },
       {
         id: "cursor-cli",
-        name: "Cursor CLI",
+        name: "Grok Build TUI",
         surfaceType: "cli",
-        componentName: "CLI",
+        componentName: "Grok Build: Terminal UI",
       },
       {
         id: "cursor-cloud-agents",
-        name: "Cursor Cloud Agents",
+        name: "Grok Build Cloud Agents",
         surfaceType: "code",
-        componentName: "Cloud Agents",
+        componentName: "Grok Build: Cloud Agents",
       },
       {
         id: "cursor-review-agents",
-        name: "Cursor Review Agents",
+        name: "Grok Build Review Agents",
         surfaceType: "code",
-        componentName: "Review Agents",
+        componentName: "Grok Build: Review Agents",
       },
       {
         id: "cursor-automations",
-        name: "Cursor Automations",
+        name: "Grok Build Automations",
         surfaceType: "code",
-        componentName: "Automations",
+        componentName: "Grok Build: Automations",
       },
       {
         id: "cursor-origin",
-        name: "Cursor Origin",
+        name: "Grok Origin",
         surfaceType: "collaboration",
         componentName: "Origin",
       },

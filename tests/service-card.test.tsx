@@ -16,6 +16,7 @@ const service: ServiceSurface = {
   officialStatusRef: {
     providerId: "anthropic",
     kind: "statuspage_component",
+    componentId: "yyzkbfz2thpt",
     componentName: "Claude Code",
   },
   reportOptions: REPORT_STATUSES,
@@ -134,7 +135,7 @@ describe("ServiceCard", () => {
     const serviceWithoutOfficial: ServiceSurface = {
       id: "google-antigravity",
       providerId: "google",
-      name: "Antigravity 2.0",
+      name: "Antigravity App",
       surfaceType: "app",
       reportOptions: REPORT_STATUSES,
     };

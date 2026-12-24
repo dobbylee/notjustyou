@@ -19,8 +19,9 @@ afterEach(() => {
 });
 
 describe("CLI setup and registration", () => {
-  it("uses the current Antigravity 2.0 display name", () => {
-    expect(REPORTING_SURFACES.antigravity.displayName).toBe("Antigravity 2.0");
+  it("uses the current product display names", () => {
+    expect(REPORTING_SURFACES.antigravity.displayName).toBe("Antigravity App");
+    expect(REPORTING_SURFACES.cursor.displayName).toBe("Grok Build desktop app (formerly Cursor)");
   });
 
   it("defaults setup to api_middleware and openai-api", () => {
@@ -411,7 +412,7 @@ describe("CLI setup and registration", () => {
       clientVersion: "0.3.7",
     });
     const output = log.mock.calls.flat().join("\n");
-    expect(output).toContain("Cursor reporting enabled.");
+    expect(output).toContain("Grok Build desktop app (formerly Cursor) reporting enabled.");
     expect(output).toContain("Local hook receiver: skipped");
     expect(output).not.toContain("njy_raw_secret");
   });
@@ -460,7 +461,7 @@ describe("CLI setup and registration", () => {
     expect(output).not.toContain("njy_raw_secret");
   });
 
-  it("uses the Antigravity 2.0 name when enabling app reporting", async () => {
+  it("uses the Antigravity App name when enabling app reporting", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url.endsWith("/api/collectors/register")) {
@@ -498,7 +499,7 @@ describe("CLI setup and registration", () => {
       localHookSignalOptIn: true,
     });
     const output = log.mock.calls.flat().join("\n");
-    expect(output).toContain("Antigravity 2.0 reporting enabled.");
+    expect(output).toContain("Antigravity App reporting enabled.");
     expect(output).not.toContain("njy_raw_secret");
   });
 
@@ -883,7 +884,7 @@ describe("CLI setup and registration", () => {
       localHookSignalOptIn: false,
     });
     const output = log.mock.calls.flat().join("\n");
-    expect(output).toContain("Cursor reporting disabled.");
+    expect(output).toContain("Grok Build desktop app (formerly Cursor) reporting disabled.");
     expect(output).not.toContain("njy_cursor_secret");
   });
 
@@ -908,7 +909,7 @@ describe("CLI setup and registration", () => {
       localHookSignalOptIn: true,
     });
     expect(log.mock.calls.flat().join("\n")).toContain(
-      "Cursor reporting is not enabled for this config.",
+      "Grok Build desktop app (formerly Cursor) reporting is not enabled for this config.",
     );
   });
 
@@ -936,7 +937,7 @@ describe("CLI setup and registration", () => {
       localHookSignalOptIn: false,
     });
     const output = log.mock.calls.flat().join("\n");
-    expect(output).toContain("Cursor reporting is not enabled for this config.");
+    expect(output).toContain("Grok Build desktop app (formerly Cursor) reporting is not enabled for this config.");
     expect(output).not.toContain("njy_disabled_secret");
   });
 
@@ -979,7 +980,7 @@ describe("CLI setup and registration", () => {
       localHookSignalOptIn: true,
     });
     const output = log.mock.calls.flat().join("\n");
-    expect(output).toContain("Cursor reporting disabled.");
+    expect(output).toContain("Grok Build desktop app (formerly Cursor) reporting disabled.");
     expect(output).toContain("Remaining allowed services: anthropic-claude-code");
     expect(output).not.toContain("njy_mixed_secret");
     expect(output).not.toContain("njy_rotated_secret");

@@ -13,22 +13,25 @@ remain separate approval-gated actions.
 - Authentication: None
 - Custom UI: None
 - Skill upload: None for the initial MCP-only submission
+- Upload format: one ZIP package that already declares the MCP server and
+  `auth.type: "none"`; a server cannot be added to a skills-only plugin later
 - Category: Developer Tools
 
 ## Listing
 
 - Plugin name: `Not Just You`
-- Short description: `Check AI service status across official, community, and installed signals.`
+- Short description (30 characters at most): `AI service status by source`
 - Website: `https://notjustyou.dev`
 - Support: `https://github.com/dobbylee/notjustyou/issues`
 - Privacy: `https://notjustyou.dev/privacy`
 - Terms: `https://notjustyou.dev/terms`
-- Logo: `https://notjustyou.dev/logo.png`
+- Logo: `https://notjustyou.dev/logo.png`, also bundled in the ZIP as `logo` and
+  `composerIcon`
 
 Long description:
 
 > Check whether problems affecting OpenAI, Anthropic Claude, Google Gemini,
-> Cursor, and related AI development surfaces are also showing up elsewhere.
+> Grok Build, and related AI development surfaces are also showing up elsewhere.
 > Not Just You keeps official provider status, aggregate community reports, and
 > aggregate opt-in installed-client signals separate so users can judge each
 > source directly. The plugin is read-only, requires no account, and does not
@@ -172,7 +175,8 @@ instance.
 ## Portal Prerequisites
 
 - verified developer or business identity matching the listing
-- `api.apps.write` permission for creating and submitting the draft
+- **Apps Management Write** permission, or the organization owner role, for
+  creating and submitting the draft
 - a global-data-residency OpenAI Platform project
 - production deployment of `/mcp` and `/terms`
 - verified Vercel Firewall rate-limit rule for `/mcp`
@@ -180,6 +184,7 @@ instance.
   annotations, and server instructions
 - domain challenge token hosted only after the portal provides it
 - production execution of all eight reviewer test cases
+- an accessible video walkthrough of the test cases
 
 The current source requirements are the OpenAI documentation for
 [plugin submission](https://developers.openai.com/plugins/deploy/submission) and

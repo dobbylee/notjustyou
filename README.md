@@ -61,10 +61,10 @@ Codex installs from this GitHub repository as a Codex marketplace source. It is
 not distributed as an npm plugin package.
 
 The Cursor Marketplace now accepts community submissions, but Not Just You is
-not listed there yet. Cursor and Antigravity plugins are distributed as packages
-and currently use manual local plugin installation. See:
+not listed there yet. Grok Build (formerly Cursor) and Antigravity plugins are
+distributed as packages and currently use manual local plugin installation. See:
 
-- [Cursor plugin](packages/notjustyou-cursor-plugin)
+- [Grok Build (formerly Cursor) plugin](packages/notjustyou-cursor-plugin)
 - [Antigravity plugin](packages/notjustyou-antigravity-plugin)
 - [Claude Code plugin](packages/notjustyou-claude-code-plugin)
 - [Codex plugin](packages/notjustyou-codex-plugin)

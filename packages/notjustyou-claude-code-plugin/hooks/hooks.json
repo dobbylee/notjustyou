@@ -9,8 +9,7 @@
             "type": "command",
             "command": "node",
             "args": [
-              "${CLAUDE_PLUGIN_ROOT}/hooks/setup-reporting.mjs",
-              "${user_config.enableReporting}"
+              "${CLAUDE_PLUGIN_ROOT}/hooks/setup-reporting.mjs"
             ],
             "timeout": 2
           }

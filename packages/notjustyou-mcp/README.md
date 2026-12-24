@@ -58,12 +58,16 @@ For local development, set `NOTJUSTYOU_BASE_URL` to your local app URL:
 - `enable_reporting`
 - `disable_reporting`
 
+The server speaks MCP protocol 2026-07-28 and also accepts earlier clients that
+open with `initialize`.
+
 Status tools are read-only and do not require collector credentials.
 The setup tools are local-only write tools: after explicit user confirmation,
 they can register a `cli_hook` collector, save the token in the local Not Just
 You config file, and start the localhost hook receiver for supported surfaces.
 Supported reporting surfaces are `claude-code`, `cursor`,
-`antigravity-cli`, `antigravity`, and `antigravity-ide`.
+`antigravity-cli`, `antigravity`, and `antigravity-ide`. `cursor` is the Grok
+Build desktop app, formerly Cursor.
 
 This package does not expose a signal submission tool. Automatic reports still
 flow through supported local hooks, the localhost receiver, and the

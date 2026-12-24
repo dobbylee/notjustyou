@@ -1,6 +1,6 @@
 ---
 name: status
-description: Check Not Just You public AI service status for OpenAI, Anthropic Claude, Google Gemini, Cursor, Antigravity, and related coding surfaces.
+description: Check Not Just You public AI service status for OpenAI, Anthropic Claude, Google Gemini, Grok Build (formerly Cursor), Antigravity, and related coding surfaces.
 allowed-tools: mcp__plugin_notjustyou_status__list_surfaces mcp__plugin_notjustyou_status__get_surface_status mcp__plugin_notjustyou_status__get_recent_signals mcp__plugin_notjustyou_status__explain_privacy
 disallowed-tools: Read Grep Glob Bash Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch
 ---

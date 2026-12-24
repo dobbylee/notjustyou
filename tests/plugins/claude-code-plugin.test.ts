@@ -74,7 +74,8 @@ describe("Claude Code status plugin", () => {
     expect(hooks.hooks).toHaveProperty("StopFailure");
     expect(hooks.hooks).not.toHaveProperty("PostToolUseFailure");
     expect(serializedPlugin).toContain("http://127.0.0.1:8765/hook");
-    expect(hookImplementation).toContain("${user_config.enableReporting}");
+    expect(hookImplementation).toContain("CLAUDE_PLUGIN_OPTION_ENABLEREPORTING");
+    expect(hookImplementation).not.toContain("${user_config.");
     expect(hookImplementation).toContain("x-notjustyou-receiver-token");
     expect(hookImplementation).toContain("@notjustyou/cli@0.3.7");
     expect(hookImplementation).toContain("enable\", \"claude-code\"");
@@ -124,19 +125,99 @@ describe("Claude Code status plugin", () => {
       localReceiverToken: "receiver-secret-token",
     }));
 
-    const result = spawnSync("node", [join(pluginRoot, "hooks/setup-reporting.mjs"), "false"], {
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        NOTJUSTYOU_CONFIG_PATH: configPath,
-        CLAUDE_PLUGIN_DATA: join(root, "plugin-data"),
-      },
+    const result = runSetupReporting("false", {
+      ...process.env,
+      NOTJUSTYOU_CONFIG_PATH: configPath,
+      CLAUDE_PLUGIN_DATA: join(root, "plugin-data"),
     });
 
     expect(result.status).toBe(0);
     expect(JSON.parse(readFileSync(configPath, "utf8"))).toMatchObject({
       localHookSignalOptIn: true,
     });
+  });
+
+  it.each([undefined, "", "false", "1", "TRUE"])(
+    "does not enable reporting when the plugin option is %j",
+    (value) => {
+      const root = createTempDir("njy-claude-no-consent-");
+      const configPath = join(root, "config.json");
+      const invocationLog = join(root, "npx.log");
+      const binDir = join(root, "bin");
+      mkdirSync(binDir);
+      writeFakeNpx(join(binDir, "npx"), configPath, invocationLog);
+
+      const result = runSetupReporting(value, {
+        ...process.env,
+        PATH: `${binDir}:${process.env.PATH ?? ""}`,
+        NOTJUSTYOU_CONFIG_PATH: configPath,
+        CLAUDE_PLUGIN_DATA: join(root, "plugin-data"),
+      });
+
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toBe("");
+      expect(readdirSync(root)).toEqual(["bin"]);
+    },
+  );
+
+  it.each([
+    ["authentication_failed", "auth_error"],
+    ["cloud_credential_error", "auth_error"],
+    ["server_error", "error"],
+  ])("classifies the %s stop failure as %s", (error, symptom) => {
+    const result = runHookScript("hooks/forward-local-hook.mjs", {
+      hook_event_name: "StopFailure",
+      error,
+    });
+
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      symptom,
+      errorCode: `claude_${error}`,
+    });
+  });
+
+  it.each(["billing_error", "account_on_hold"])(
+    "does not report the account-only %s failure",
+    (error) => {
+      const result = runHookScript("hooks/forward-local-hook.mjs", {
+        hook_event_name: "StopFailure",
+        error,
+      });
+
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe("");
+    },
+  );
+
+  it("ignores failures when another tool runs the Claude Code hooks", () => {
+    const result = runHookScript(
+      "hooks/forward-local-hook.mjs",
+      { hook_event_name: "StopFailure", error: "server_error" },
+      { GROK_HOOK_EVENT: "StopFailure" },
+    );
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe("");
+  });
+
+  it("does not withdraw consent when another tool runs the setup hook", () => {
+    const root = createTempDir("njy-claude-other-host-");
+    const configPath = join(root, "config.json");
+    const pluginData = join(root, "plugin-data");
+    const markerPath = join(pluginData, "notjustyou-reporting-managed");
+    mkdirSync(pluginData);
+    writeFileSync(markerPath, "plugin-option\n");
+
+    const result = runSetupReporting(undefined, {
+      ...process.env,
+      GROK_HOOK_EVENT: "SessionStart",
+      NOTJUSTYOU_CONFIG_PATH: configPath,
+      CLAUDE_PLUGIN_DATA: pluginData,
+    });
+
+    expect(result.status).toBe(0);
+    expect(existsSync(markerPath)).toBe(true);
   });
 
   it("disables option-managed reporting once and preserves another enabled surface", async () => {
@@ -285,23 +366,31 @@ function readJson(relativePath: string) {
   return JSON.parse(readFileSync(join(pluginRoot, relativePath), "utf8"));
 }
 
-function runHookScript(relativePath: string, input: unknown) {
+function runHookScript(
+  relativePath: string,
+  input: unknown,
+  env: Record<string, string> = {},
+) {
   return spawnSync("node", [join(pluginRoot, relativePath)], {
     input: JSON.stringify(input),
     encoding: "utf8",
     env: {
       ...process.env,
       NOTJUSTYOU_HOOK_DRY_RUN: "1",
+      ...env,
     },
   });
 }
 
-function runSetupReporting(value: string, env: NodeJS.ProcessEnv) {
-  return spawnSync(
-    "node",
-    [join(pluginRoot, "hooks/setup-reporting.mjs"), value],
-    { encoding: "utf8", env },
-  );
+function runSetupReporting(value: string | undefined, env: NodeJS.ProcessEnv) {
+  const hookEnv = { ...env };
+  delete hookEnv.CLAUDE_PLUGIN_OPTION_ENABLEREPORTING;
+  if (value !== undefined) hookEnv.CLAUDE_PLUGIN_OPTION_ENABLEREPORTING = value;
+
+  return spawnSync("node", [join(pluginRoot, "hooks/setup-reporting.mjs")], {
+    encoding: "utf8",
+    env: hookEnv,
+  });
 }
 
 function writeFakeNpx(path: string, configPath: string, invocationLog: string) {

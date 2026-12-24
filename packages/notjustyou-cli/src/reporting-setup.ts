@@ -37,7 +37,7 @@ export const REPORTING_SURFACES = {
   },
   cursor: {
     serviceId: CURSOR_REPORTING_SERVICE,
-    displayName: "Cursor",
+    displayName: "Grok Build desktop app (formerly Cursor)",
   },
   "antigravity-cli": {
     serviceId: ANTIGRAVITY_CLI_REPORTING_SERVICE,
@@ -45,7 +45,7 @@ export const REPORTING_SURFACES = {
   },
   antigravity: {
     serviceId: ANTIGRAVITY_REPORTING_SERVICE,
-    displayName: "Antigravity 2.0",
+    displayName: "Antigravity App",
   },
   "antigravity-ide": {
     serviceId: ANTIGRAVITY_IDE_REPORTING_SERVICE,

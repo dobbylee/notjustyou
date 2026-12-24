@@ -17,7 +17,7 @@ describe("Cursor status plugin", () => {
       name: "notjustyou",
       displayName: "Not Just You",
       description:
-        "Adds Not Just You status tools and optional local hook reporting for Cursor surfaces.",
+        "Adds Not Just You status tools and optional local hook reporting for Grok Build (formerly Cursor) surfaces.",
       version: "0.1.5",
       license: "MIT",
     });
@@ -193,7 +193,7 @@ describe("Cursor status plugin", () => {
       "disallowed-tools: Read Grep Glob Bash Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch",
     );
     expect(skill).toContain("This status skill must not submit signals");
-    expect(skill).toContain("optional Cursor hooks");
+    expect(skill).toContain("optional Grok Build hooks");
     expect(skill).toContain("setup-reporting");
   });
 
@@ -206,10 +206,12 @@ describe("Cursor status plugin", () => {
     expect(skill).toContain(
       "disallowed-tools: Bash Read Grep Glob Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch",
     );
+    // Cursor requires a name that matches the skill folder.
+    expect(skill).toContain("\nname: setup-reporting\n");
     expect(skill).toContain("Ask for explicit confirmation before enabling or disabling reporting");
     expect(skill).toContain("allowed-tools: mcp__plugin_notjustyou_status__get_reporting_setup_state mcp__plugin_notjustyou_status__enable_reporting mcp__plugin_notjustyou_status__disable_reporting");
-    expect(skill).toContain("mcp__plugin_notjustyou_status__enable_reporting");
-    expect(skill).toContain("mcp__plugin_notjustyou_status__disable_reporting");
+    expect(skill).toContain("MCP tool `enable_reporting`");
+    expect(skill).toContain("MCP tool `disable_reporting`");
     expect(skill).toContain('surface: "cursor"');
     expect(skill).toContain("confirmed: true");
     expect(skill).toContain("npx -y @notjustyou/cli@0.3.7 enable cursor");
@@ -218,7 +220,7 @@ describe("Cursor status plugin", () => {
     expect(skill).toContain("raw config JSON");
     expect(skill).toContain("Do not suggest `cat`, `jq`, `less`, `grep`, `sed`, `open`");
     expect(skill).toContain("If the user confirms disabling reporting");
-    expect(skill).toContain("metadata-only Cursor");
+    expect(skill).toContain("metadata-only Grok Build");
     expect(skill).toContain("Do not use Bash, setup, register, hook receiver");
   });
 
@@ -232,8 +234,8 @@ describe("Cursor status plugin", () => {
     expect(packageJson.files).toContain("commands");
     expect(command).toContain("name: setup-reporting");
     expect(command).toContain("Ask for explicit confirmation before enabling or disabling reporting");
-    expect(command).toContain("mcp__plugin_notjustyou_status__enable_reporting");
-    expect(command).toContain("mcp__plugin_notjustyou_status__disable_reporting");
+    expect(command).toContain("MCP tool `enable_reporting`");
+    expect(command).toContain("MCP tool `disable_reporting`");
     expect(command).toContain("npx -y @notjustyou/cli@0.3.7 enable cursor");
     expect(command).toContain("Never reveal `collectorToken`");
     expect(command).toContain("raw config JSON");

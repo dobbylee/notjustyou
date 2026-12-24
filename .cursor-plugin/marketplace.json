@@ -4,13 +4,13 @@
     "name": "Not Just You"
   },
   "metadata": {
-    "description": "Not Just You plugins for Cursor."
+    "description": "Not Just You plugins for Grok Build (formerly Cursor)."
   },
   "plugins": [
     {
       "name": "notjustyou",
       "source": "packages/notjustyou-cursor-plugin",
-      "description": "AI service status and opt-in local hook reporting for Cursor surfaces.",
+      "description": "AI service status and opt-in local hook reporting for Grok Build (formerly Cursor) surfaces.",
       "version": "0.1.5",
       "author": {
         "name": "Not Just You"

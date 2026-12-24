@@ -1,4 +1,12 @@
 {
   "name": "notjustyou",
-  "description": "Not Just You AI service status lookup and opt-in local hook reporting for Antigravity."
+  "displayName": "Not Just You",
+  "version": "0.2.5",
+  "description": "Not Just You AI service status lookup and opt-in local hook reporting for Antigravity.",
+  "author": {
+    "name": "Not Just You"
+  },
+  "homepage": "https://notjustyou.dev",
+  "repository": "https://github.com/dobbylee/notjustyou",
+  "license": "MIT"
 }

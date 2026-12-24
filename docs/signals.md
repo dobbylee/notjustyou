@@ -174,10 +174,17 @@ Common failure mapping:
 - other classified HTTP errors -> `error`
 - otherwise -> `unknown`
 
+Billing failures are not reported, because they concern one account rather than
+the service. The SDK drops HTTP `402` and codes for exhausted credit, spend
+limits, or billing, including when OpenAI or Anthropic returns them with HTTP
+`429`. The Claude Code hook drops `billing_error` and `account_on_hold`. A
+billing failure that a provider returns without such a code cannot be told apart
+and follows the mapping above.
+
 Provider-specific mapping:
 
 - Anthropic overloaded/server errors -> `error`
-- Anthropic auth, billing, permission, or credit errors -> `auth_error`
+- Anthropic auth or permission errors -> `auth_error`
 - Gemini quota/rate/resource exhausted errors -> `rate_limited`
 - Gemini model unavailable, model not found, or bare `404` errors -> `model_unavailable`
 

@@ -430,6 +430,15 @@ describe("MCP tools", () => {
     });
   });
 
+  it("tells agents which product the cursor surface covers", () => {
+    const setupTools = TOOLS.filter((tool) => "surface" in tool.inputSchema.properties);
+
+    expect(setupTools).toHaveLength(3);
+    for (const tool of setupTools) {
+      expect(JSON.stringify(tool.inputSchema)).toContain("Grok Build desktop app");
+    }
+  });
+
   it("enables Cursor reporting through local config without submitting a signal", async () => {
     const configPath = tempConfigPath();
     vi.stubEnv("NOTJUSTYOU_CONFIG_PATH", configPath);

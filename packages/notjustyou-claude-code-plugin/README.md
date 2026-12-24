@@ -53,6 +53,9 @@ The plugin hook forwards only normalized metadata to the localhost receiver. It
 does not call public `/api/signals` directly, and install-only status lookup does
 not enable reporting.
 
+Billing and account-hold failures are not reported, because they concern one
+account rather than the service.
+
 Reporting is best-effort. It can share Claude Code failures that reach a local
 failure hook, but it cannot report cases where Claude Code never starts, the
 plugin or hook is not trusted, the local receiver is not configured, or the

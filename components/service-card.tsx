@@ -67,10 +67,7 @@ export function ServiceCard({
     <article className="min-w-0 rounded-xl border border-slate-200/80 bg-white/50 p-4 backdrop-blur-md transition-all duration-300 hover:border-slate-300 hover:bg-white/85 hover:shadow-md hover:shadow-slate-100 sm:p-6">
       <div className="flex min-h-12 items-center justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <h2
-            title={service.name}
-            className="truncate text-lg font-bold tracking-tight text-slate-800 sm:text-xl"
-          >
+          <h2 className="text-balance break-words text-lg font-bold leading-snug tracking-tight text-slate-800 sm:text-xl">
             {service.name}
           </h2>
         </div>

@@ -1,5 +1,9 @@
+import {
+  createMcpHandler,
+  isLegacyRequest,
+  WebStandardStreamableHTTPServerTransport,
+} from "@modelcontextprotocol/server";
 import { readJsonBody } from "@/lib/http/read-json-body";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { getRequestFingerprint } from "@/lib/abuse";
 import { createRemoteStatusMcpServer } from "@/lib/mcp/remote-status-server";
 import { checkRemoteMcpRateLimit } from "@/lib/mcp/rate-limit";
@@ -8,6 +12,13 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_MCP_BODY_BYTES = 32 * 1024;
+
+// Serves protocol 2026-07-28. The tool list never changes, so a subscription
+// would only hold a serverless function open.
+const modernHandler = createMcpHandler(() => createRemoteStatusMcpServer(), {
+  legacy: "reject",
+  maxSubscriptions: 0,
+});
 
 export async function POST(request: Request) {
   const rateLimit = checkRemoteMcpRateLimit(getRequestFingerprint(request));
@@ -24,18 +35,27 @@ export async function POST(request: Request) {
       : mcpError(400, -32700, "Parse error.");
   }
 
-  const server = createRemoteStatusMcpServer();
+  const options = { parsedBody: body.json };
+  const response = (await isLegacyRequest(request, body.json))
+    ? await handleLegacyRequest(request, options)
+    : await modernHandler.fetch(request, options);
+
+  return withCors(response);
+}
+
+// Clients on protocol 2025-11-25 and earlier open with `initialize`. The SDK's
+// built-in fallback answers them with an event stream; keep plain JSON.
+async function handleLegacyRequest(
+  request: Request,
+  options: { parsedBody: unknown },
+) {
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
 
-  await server.connect(transport);
-  const response = await transport.handleRequest(request, {
-    parsedBody: body.json,
-  });
-
-  return withCors(response);
+  await createRemoteStatusMcpServer().connect(transport);
+  return transport.handleRequest(request, options);
 }
 
 export function GET() {
@@ -94,7 +114,7 @@ function corsHeaders() {
     "access-control-allow-origin": "*",
     "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
     "access-control-allow-headers":
-      "content-type, mcp-session-id, last-event-id, mcp-protocol-version",
+      "content-type, mcp-session-id, last-event-id, mcp-protocol-version, mcp-method, mcp-name",
     "access-control-expose-headers": "mcp-session-id, mcp-protocol-version",
   };
 }

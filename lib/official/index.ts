@@ -110,10 +110,7 @@ async function getOfficialServiceStatusForRef(
   switch (statusRef.kind) {
     case "statuspage_component": {
       const providerStatus = await sourceCache.getStatuspageStatus(statusRef.providerId);
-      const component = findStatuspageComponent(
-        providerStatus,
-        statusRef.componentName,
-      );
+      const component = findStatuspageComponent(providerStatus, statusRef);
 
       if (!component) {
         return createUnknownServiceStatus(serviceId, providerStatus.updatedAt);
@@ -133,7 +130,7 @@ async function getOfficialServiceStatusForRef(
       );
       const components = findStatuspageComponents(
         providerStatus,
-        statusRef.componentNames,
+        statusRef.components,
       );
       const worstComponent = components
         ? getWorstStatuspageComponent(components)

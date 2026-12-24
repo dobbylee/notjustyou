@@ -128,7 +128,7 @@ describe("StatusDashboard", () => {
     await user.click(screen.getByRole("button", { name: "Google" }));
 
     expect(screen.getByText("Antigravity IDE")).toBeInTheDocument();
-    expect(screen.getByText("Antigravity 2.0")).toBeInTheDocument();
+    expect(screen.getByText("Antigravity App")).toBeInTheDocument();
     expect(screen.queryByText("Claude Code")).not.toBeInTheDocument();
   });
 
@@ -151,22 +151,22 @@ describe("StatusDashboard", () => {
     expect(screen.queryByText("Codex VS Code extension")).not.toBeInTheDocument();
     expect(screen.queryByText("Codex API")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Cursor" }));
+    await user.click(screen.getByRole("button", { name: "Grok Build" }));
 
-    expect(screen.getByText("Cursor IDE")).toBeInTheDocument();
-    expect(screen.getByText("Cursor CLI")).toBeInTheDocument();
-    expect(screen.getByText("Cursor Cloud Agents")).toBeInTheDocument();
+    expect(screen.getByText("Grok Build IDE")).toBeInTheDocument();
+    expect(screen.getByText("Grok Build TUI")).toBeInTheDocument();
+    expect(screen.getByText("Grok Build Cloud Agents")).toBeInTheDocument();
     expect(screen.getByText("Grok Bot")).toBeInTheDocument();
-    expect(screen.queryByText("Cursor Review Agents")).not.toBeInTheDocument();
-    expect(screen.queryByText("Cursor Automations")).not.toBeInTheDocument();
-    expect(screen.queryByText("Cursor Origin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Grok Build Review Agents")).not.toBeInTheDocument();
+    expect(screen.queryByText("Grok Build Automations")).not.toBeInTheDocument();
+    expect(screen.queryByText("Grok Origin")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Anthropic" }));
     expect(screen.getByText("Claude Cowork")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Google" }));
     expect(screen.getByText("Antigravity IDE")).toBeInTheDocument();
-    expect(screen.getByText("Vertex Gemini API")).toBeInTheDocument();
+    expect(screen.getByText("Gemini on Agent Platform")).toBeInTheDocument();
   });
 
   it("submits reports and applies the optimistic count update", async () => {

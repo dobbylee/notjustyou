@@ -91,6 +91,9 @@ It drops error-code values that resemble credentials, emails, usernames in
 paths, or local file paths instead of trying to rewrite those values.
 Signal submission uses the local collector token as Not Just You collector auth.
 
+Billing failures, such as exhausted credit or a spend limit, are not sent. They
+concern one account rather than the service.
+
 ## Slow Signals
 
 Slow-call signals are opt-in:
