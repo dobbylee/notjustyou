@@ -175,7 +175,7 @@ export default function Home() {
       <section id="dashboard" className="scroll-mt-24 border-b border-slate-200/50 py-16 md:py-24">
         <div className="mb-8 max-w-5xl">
           <h2 className="text-3xl font-extrabold text-slate-900">Dashboard</h2>
-          <p className="mt-3 text-base leading-7 text-slate-600 md:whitespace-nowrap">
+          <p className="mt-3 text-base leading-7 text-slate-600 lg:whitespace-nowrap">
             Live status cards keep official status, community reports, and installed-client signals separated by source.
           </p>
         </div>
