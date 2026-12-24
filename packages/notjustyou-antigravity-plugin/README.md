@@ -1,6 +1,6 @@
 # Not Just You Antigravity Plugin
 
-Plugin for Antigravity CLI, Antigravity 2.0, and Antigravity IDE.
+Plugin for Antigravity CLI, Antigravity App, and Antigravity IDE.
 
 ## What It Provides
 
@@ -31,7 +31,7 @@ From a workspace checkout:
 agy plugin install /path/to/notjustyou/packages/notjustyou-antigravity-plugin
 ```
 
-Then start Antigravity CLI or open the Antigravity 2.0 desktop app and ask a status
+Then start Antigravity CLI or open the Antigravity App and ask a status
 question:
 
 ```text
@@ -54,7 +54,7 @@ Workspace level:
 .agents/plugins/notjustyou/
 ```
 
-Global level, shared by Antigravity CLI, Antigravity 2.0, and Antigravity IDE,
+Global level, shared by Antigravity CLI, Antigravity App, and Antigravity IDE,
 and also where `agy plugin install` puts the plugin:
 
 ```text
@@ -104,7 +104,8 @@ explains the privacy boundary and asks for confirmation before enabling or
 disabling reporting.
 
 Each setup request changes only the confirmed Antigravity surface while
-preserving other already-enabled Claude Code or Cursor reporting surfaces.
+preserving other already-enabled Claude Code or Grok Build (formerly Cursor)
+reporting surfaces.
 Within the Antigravity family, choose one active surface at a time:
 `antigravity-cli`, `antigravity`, or `antigravity-ide`.
 

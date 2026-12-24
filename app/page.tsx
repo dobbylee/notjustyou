@@ -12,7 +12,7 @@ import { SiteShell } from "@/components/site-shell";
 import { StatusDashboard } from "@/components/status-dashboard";
 import { CATALOG, PROVIDERS } from "@/lib/catalog";
 
-const SERVICES = ["Claude Code", "Codex", "Cursor", "Antigravity"] as const;
+const SERVICES = ["Claude Code", "Codex", "Grok Build", "Antigravity"] as const;
 
 const signalSources = [
   {

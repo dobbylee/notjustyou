@@ -1,4 +1,4 @@
-# Not Just You Cursor Plugin
+# Not Just You Plugin For Grok Build (Formerly Cursor)
 
 Plugin for the Cursor desktop app, which was renamed to the Grok Build desktop
 app on November 30, 2026. The app still reads plugins from `~/.cursor`, and Not
@@ -12,14 +12,14 @@ loads plugins from its own directories.
 - A Not Just You status skill for AI service status checks.
 - A bundled Not Just You MCP server configuration for status lookup and explicit local reporting setup.
 - Public status lookups for community reports, installed-client signal aggregates, and official status summaries.
-- Optional metadata-only local hook reporting for coarse Cursor agent error events.
+- Optional metadata-only local hook reporting for coarse Grok Build agent error events.
 
 ## Install
 
-Not Just You is not yet listed on the Cursor Marketplace. Cursor now accepts
+Not Just You is not yet listed on the Cursor Marketplace. The marketplace accepts
 community plugin submissions, but listings require Cursor review. Until the
-listing is approved, install the published package into Cursor's local plugin
-directory, then restart Cursor or run **Developer: Reload Window**. Enterprise
+listing is approved, install the published package into the app's local plugin
+directory, then restart the app or run **Developer: Reload Window**. Enterprise
 teams may need an admin to allow local plugins.
 
 ```bash
@@ -40,13 +40,13 @@ cp -R packages/notjustyou-cursor-plugin/. ~/.cursor/plugins/local/notjustyou/
 
 ## Optional Local Hook Reporting
 
-Install-only status lookup does not enable reporting. Cursor hook reporting is
+Install-only status lookup does not enable reporting. Hook reporting is
 best-effort and only works when you explicitly opt in to local hook reporting
 with a Not Just You `cli_hook` collector for `cursor-ide`.
 
-Cursor's current public plugin manifest schema does not expose a stable
+The current public plugin manifest schema does not expose a stable
 install-time consent prompt or plugin-owned user configuration field for this
-reporting toggle. Until Cursor adds that surface, reporting setup is explicit
+reporting toggle. Until the app adds that surface, reporting setup is explicit
 after install through the conversational setup skill/command or the CLI
 fallback below.
 
@@ -61,7 +61,7 @@ njy enable cursor --quiet
 That command registers an anonymous `cli_hook` collector, saves the token only
 in the local Not Just You config file, and starts the localhost receiver in
 send mode while preserving other already-enabled Not Just You hook reporting
-surfaces. Keep the receiver running while you want automatic Cursor reports.
+surfaces. Keep the receiver running while you want automatic reports.
 If the setup MCP tool is unavailable and you installed the CLI from npm but do
 not have `njy` on your `PATH`, use:
 
@@ -76,14 +76,14 @@ njy disable cursor --quiet
 ```
 
 The plugin hook does not call public `/api/signals` directly. It forwards only
-an allowlisted Cursor `stop` or `sessionEnd` local envelope to the localhost
+an allowlisted `stop` or `sessionEnd` local envelope to the localhost
 receiver. The local adapter derives metadata-only `cursor-ide` signals without
 receiving raw prompts, commands, outputs, file paths, emails, transcript paths,
 or tool bodies.
 
-Reporting is not a guaranteed outage detector. It can share coarse Cursor agent
+Reporting is not a guaranteed outage detector. It can share coarse Grok Build agent
 or session errors that reach local hooks, but it cannot report cases where
-Cursor never starts, hooks are disabled, the local receiver is not configured,
+the app never starts, hooks are disabled, the local receiver is not configured,
 or the user's network cannot reach Not Just You.
 When automatic reporting cannot run, use the public Not Just You dashboard's
 fallback manual community report control.
@@ -100,7 +100,7 @@ cookies, source files, diffs, clipboard content, exact IP addresses, account
 emails, machine names, or local usernames.
 
 Optional hook reporting sends only metadata-only failure signals through the
-local Not Just You receiver when local hook opt-in is enabled. Raw Cursor hook
+local Not Just You receiver when local hook opt-in is enabled. Raw hook
 payloads are reduced by the plugin before forwarding; prompts, commands,
 outputs, file paths, emails, transcript paths, and tool bodies are not stored,
 queued, logged, or sent to Not Just You.

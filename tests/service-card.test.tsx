@@ -135,7 +135,7 @@ describe("ServiceCard", () => {
     const serviceWithoutOfficial: ServiceSurface = {
       id: "google-antigravity",
       providerId: "google",
-      name: "Antigravity 2.0",
+      name: "Antigravity App",
       surfaceType: "app",
       reportOptions: REPORT_STATUSES,
     };

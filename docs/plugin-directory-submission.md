@@ -31,7 +31,7 @@ remain separate approval-gated actions.
 Long description:
 
 > Check whether problems affecting OpenAI, Anthropic Claude, Google Gemini,
-> Cursor, and related AI development surfaces are also showing up elsewhere.
+> Grok Build, and related AI development surfaces are also showing up elsewhere.
 > Not Just You keeps official provider status, aggregate community reports, and
 > aggregate opt-in installed-client signals separate so users can judge each
 > source directly. The plugin is read-only, requires no account, and does not

@@ -76,7 +76,7 @@ export const PROVIDERS = [
   },
   {
     id: "cursor",
-    name: "Cursor",
+    name: "Grok Build",
   },
 ] as const satisfies readonly Provider[];
 
@@ -252,7 +252,7 @@ export const CATALOG = [
   {
     id: "google-antigravity",
     providerId: "google",
-    name: "Antigravity 2.0",
+    name: "Antigravity App",
     surfaceType: "app",
     reportOptions: REPORT_STATUSES,
   },
@@ -286,20 +286,20 @@ export const CATALOG = [
   {
     id: "google-vertex-gemini-api",
     providerId: "google",
-    name: "Vertex Gemini API",
+    name: "Gemini on Agent Platform",
     surfaceType: "api",
     officialStatusRef: {
       providerId: "google",
       kind: "google_cloud_product",
       productId: "Z0FZJAMvEB4j3NbCJs6B",
-      productName: "Vertex Gemini API",
+      productName: "Gemini on Agent Platform",
     },
     reportOptions: REPORT_STATUSES,
   },
   {
     id: "cursor-ide",
     providerId: "cursor",
-    name: "Cursor IDE",
+    name: "Grok Build IDE",
     surfaceType: "ide",
     officialStatusRef: {
       providerId: "cursor",
@@ -312,7 +312,7 @@ export const CATALOG = [
   {
     id: "cursor-cli",
     providerId: "cursor",
-    name: "Cursor CLI",
+    name: "Grok Build TUI",
     surfaceType: "cli",
     officialStatusRef: {
       providerId: "cursor",
@@ -325,7 +325,7 @@ export const CATALOG = [
   {
     id: "cursor-cloud-agents",
     providerId: "cursor",
-    name: "Cursor Cloud Agents",
+    name: "Grok Build Cloud Agents",
     surfaceType: "code",
     officialStatusRef: {
       providerId: "cursor",
@@ -338,7 +338,7 @@ export const CATALOG = [
   {
     id: "cursor-review-agents",
     providerId: "cursor",
-    name: "Cursor Review Agents",
+    name: "Grok Build Review Agents",
     surfaceType: "code",
     officialStatusRef: {
       providerId: "cursor",
@@ -352,7 +352,7 @@ export const CATALOG = [
   {
     id: "cursor-automations",
     providerId: "cursor",
-    name: "Cursor Automations",
+    name: "Grok Build Automations",
     surfaceType: "code",
     officialStatusRef: {
       providerId: "cursor",
@@ -366,7 +366,7 @@ export const CATALOG = [
   {
     id: "cursor-origin",
     providerId: "cursor",
-    name: "Cursor Origin",
+    name: "Grok Origin",
     surfaceType: "collaboration",
     officialStatusRef: {
       providerId: "cursor",

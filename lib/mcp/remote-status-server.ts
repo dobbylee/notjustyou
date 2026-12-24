@@ -138,7 +138,7 @@ export function createRemoteStatusMcpServer(baseUrl = getRemoteStatusBaseUrl()) 
           .string()
           .min(1)
           .optional()
-          .describe("Optional provider id such as openai, anthropic, google, or cursor."),
+          .describe("Optional provider id such as openai, anthropic, google, or cursor for Grok Build (formerly Cursor)."),
       }),
       outputSchema: {
         surfaces: z.array(

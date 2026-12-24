@@ -32,7 +32,7 @@ the Antigravity hook cannot safely distinguish multiple configured Antigravity
 service ids:
 
 - `antigravity-cli` for Antigravity CLI.
-- `antigravity` for the Antigravity desktop app.
+- `antigravity` for the Antigravity App.
 - `antigravity-ide` for Antigravity IDE.
 
 Ask for explicit confirmation before enabling or disabling reporting.

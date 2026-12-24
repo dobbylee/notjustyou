@@ -1,6 +1,6 @@
 ---
 name: setup-reporting
-description: Set up or disable Not Just You anonymous metadata-only Cursor failure reporting through the bundled MCP setup tools after explicit user confirmation.
+description: Set up or disable Not Just You anonymous metadata-only Grok Build desktop app (formerly Cursor) failure reporting through the bundled MCP setup tools after explicit user confirmation.
 argument-hint: "enable | disable"
 allowed-tools: mcp__plugin_notjustyou_status__get_reporting_setup_state mcp__plugin_notjustyou_status__enable_reporting mcp__plugin_notjustyou_status__disable_reporting
 disallowed-tools: Bash Read Grep Glob Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch
@@ -8,13 +8,13 @@ disallowed-tools: Bash Read Grep Glob Edit Write MultiEdit NotebookRead Notebook
 
 # Not Just You Reporting Setup
 
-Use this skill only when the user asks to enable, configure, set up, disable, or turn off Not Just You reporting for Cursor.
+Use this skill only when the user asks to enable, configure, set up, disable, or turn off Not Just You reporting for the Grok Build desktop app (formerly Cursor).
 
 Before enabling reporting, explain that:
 
 - Reporting is optional and off until the user opts in.
-- It sends anonymous metadata-only Cursor `stop` and `sessionEnd` error signals through the local Not Just You receiver.
-- Cursor hook events are reduced to an allowlisted local envelope only after `cursor-ide` hook reporting opt-in exists.
+- It sends anonymous metadata-only Grok Build `stop` and `sessionEnd` error signals through the local Not Just You receiver.
+- Grok Build hook events are reduced to an allowlisted local envelope only after `cursor-ide` hook reporting opt-in exists.
 - It does not send prompts, commands, outputs, tool input or result bodies, file paths, file contents, headers, API keys, cookies, account emails, machine names, or local usernames.
 - It is best-effort installed-client reporting, not guaranteed outage detection.
 

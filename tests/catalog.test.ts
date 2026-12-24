@@ -136,7 +136,12 @@ describe("catalog", () => {
           service.providerId === "cursor" &&
           service.dashboardVisibility !== "hidden",
       ).map((service) => service.name),
-    ).toEqual(["Cursor IDE", "Cursor CLI", "Cursor Cloud Agents", "Grok Bot"]);
+    ).toEqual([
+      "Grok Build IDE",
+      "Grok Build TUI",
+      "Grok Build Cloud Agents",
+      "Grok Bot",
+    ]);
   });
 
   it("keeps the Google service catalog organized by current surfaces", () => {
@@ -154,7 +159,7 @@ describe("catalog", () => {
       },
       {
         id: "google-antigravity",
-        name: "Antigravity 2.0",
+        name: "Antigravity App",
         surfaceType: "app",
       },
       {
@@ -174,7 +179,7 @@ describe("catalog", () => {
       },
       {
         id: "google-vertex-gemini-api",
-        name: "Vertex Gemini API",
+        name: "Gemini on Agent Platform",
         surfaceType: "api",
       },
     ]);
@@ -188,7 +193,7 @@ describe("catalog", () => {
         ?.officialStatusRef,
     ).toMatchObject({
       kind: "google_cloud_product",
-      productName: "Vertex Gemini API",
+      productName: "Gemini on Agent Platform",
     });
   });
 
@@ -208,37 +213,37 @@ describe("catalog", () => {
     ).toEqual([
       {
         id: "cursor-ide",
-        name: "Cursor IDE",
+        name: "Grok Build IDE",
         surfaceType: "ide",
         componentName: "IDE",
       },
       {
         id: "cursor-cli",
-        name: "Cursor CLI",
+        name: "Grok Build TUI",
         surfaceType: "cli",
         componentName: "Grok Build: Terminal UI",
       },
       {
         id: "cursor-cloud-agents",
-        name: "Cursor Cloud Agents",
+        name: "Grok Build Cloud Agents",
         surfaceType: "code",
         componentName: "Grok Build: Cloud Agents",
       },
       {
         id: "cursor-review-agents",
-        name: "Cursor Review Agents",
+        name: "Grok Build Review Agents",
         surfaceType: "code",
         componentName: "Grok Build: Review Agents",
       },
       {
         id: "cursor-automations",
-        name: "Cursor Automations",
+        name: "Grok Build Automations",
         surfaceType: "code",
         componentName: "Grok Build: Automations",
       },
       {
         id: "cursor-origin",
-        name: "Cursor Origin",
+        name: "Grok Origin",
         surfaceType: "collaboration",
         componentName: "Origin",
       },

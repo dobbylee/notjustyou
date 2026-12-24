@@ -17,7 +17,7 @@ describe("Cursor status plugin", () => {
       name: "notjustyou",
       displayName: "Not Just You",
       description:
-        "Adds Not Just You status tools and optional local hook reporting for Cursor surfaces.",
+        "Adds Not Just You status tools and optional local hook reporting for Grok Build (formerly Cursor) surfaces.",
       version: "0.1.5",
       license: "MIT",
     });
@@ -193,7 +193,7 @@ describe("Cursor status plugin", () => {
       "disallowed-tools: Read Grep Glob Bash Edit Write MultiEdit NotebookRead NotebookEdit WebFetch WebSearch",
     );
     expect(skill).toContain("This status skill must not submit signals");
-    expect(skill).toContain("optional Cursor hooks");
+    expect(skill).toContain("optional Grok Build hooks");
     expect(skill).toContain("setup-reporting");
   });
 
@@ -220,7 +220,7 @@ describe("Cursor status plugin", () => {
     expect(skill).toContain("raw config JSON");
     expect(skill).toContain("Do not suggest `cat`, `jq`, `less`, `grep`, `sed`, `open`");
     expect(skill).toContain("If the user confirms disabling reporting");
-    expect(skill).toContain("metadata-only Cursor");
+    expect(skill).toContain("metadata-only Grok Build");
     expect(skill).toContain("Do not use Bash, setup, register, hook receiver");
   });
 

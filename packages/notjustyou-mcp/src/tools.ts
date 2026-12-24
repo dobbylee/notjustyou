@@ -56,7 +56,7 @@ export const STATUS_TOOLS = [
       properties: {
         provider: {
           type: "string",
-          description: "Optional provider id such as openai, anthropic, google, or cursor.",
+          description: "Optional provider id such as openai, anthropic, google, or cursor for Grok Build (formerly Cursor).",
         },
       },
       additionalProperties: false,
@@ -141,7 +141,7 @@ export const LOCAL_SETUP_TOOLS = [
     name: "get_reporting_setup_state",
     title: "Get Reporting Setup State",
     description:
-      "Read local Not Just You automatic reporting setup state for Claude Code, Cursor, or Antigravity without exposing collector tokens or local file paths.",
+      "Read local Not Just You automatic reporting setup state for Claude Code, the Grok Build desktop app (formerly Cursor), or Antigravity without exposing collector tokens or local file paths.",
     inputSchema: {
       type: "object",
       properties: {
@@ -154,7 +154,7 @@ export const LOCAL_SETUP_TOOLS = [
             "antigravity",
             "antigravity-ide",
           ],
-          description: "Reporting surface to inspect.",
+          description: "Reporting surface to inspect. `cursor` is the Grok Build desktop app, formerly Cursor.",
         },
       },
       required: ["surface"],
@@ -170,7 +170,7 @@ export const LOCAL_SETUP_TOOLS = [
     name: "enable_reporting",
     title: "Enable Local Reporting",
     description:
-      "Enable opt-in local hook reporting for Claude Code, Cursor, or Antigravity after the user explicitly asks for or confirms setup. This writes local config, registers a collector token, and may start the localhost hook receiver. It does not submit a signal.",
+      "Enable opt-in local hook reporting for Claude Code, the Grok Build desktop app (formerly Cursor), or Antigravity after the user explicitly asks for or confirms setup. This writes local config, registers a collector token, and may start the localhost hook receiver. It does not submit a signal.",
     inputSchema: {
       type: "object",
       properties: {
@@ -183,7 +183,7 @@ export const LOCAL_SETUP_TOOLS = [
             "antigravity",
             "antigravity-ide",
           ],
-          description: "Reporting surface to enable.",
+          description: "Reporting surface to enable. `cursor` is the Grok Build desktop app, formerly Cursor.",
         },
         confirmed: {
           type: "boolean",
@@ -212,7 +212,7 @@ export const LOCAL_SETUP_TOOLS = [
     name: "disable_reporting",
     title: "Disable Local Reporting",
     description:
-      "Disable opt-in local hook reporting for Claude Code, Cursor, or Antigravity after the user explicitly asks for or confirms disabling. This updates local config and may rotate the collector registration to keep any remaining enabled surfaces allowlisted. It does not delete public data.",
+      "Disable opt-in local hook reporting for Claude Code, the Grok Build desktop app (formerly Cursor), or Antigravity after the user explicitly asks for or confirms disabling. This updates local config and may rotate the collector registration to keep any remaining enabled surfaces allowlisted. It does not delete public data.",
     inputSchema: {
       type: "object",
       properties: {
@@ -225,7 +225,7 @@ export const LOCAL_SETUP_TOOLS = [
             "antigravity",
             "antigravity-ide",
           ],
-          description: "Reporting surface to disable.",
+          description: "Reporting surface to disable. `cursor` is the Grok Build desktop app, formerly Cursor.",
         },
         confirmed: {
           type: "boolean",

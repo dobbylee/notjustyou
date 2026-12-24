@@ -63,7 +63,7 @@ const packageLinks = [
     href: `${GITHUB_URL}/tree/main/packages/notjustyou-claude-code-plugin`,
   },
   {
-    label: "Cursor plugin",
+    label: "Grok Build (formerly Cursor) plugin",
     href: `${GITHUB_URL}/tree/main/packages/notjustyou-cursor-plugin`,
   },
   {
@@ -157,9 +157,9 @@ codex plugin add notjustyou@notjustyou`}
             </article>
           </div>
           <p className="mt-4 text-base leading-7 text-slate-600">
-            Cursor and Antigravity plugins are published as packages and currently
-            use manual local plugin installation. Package READMEs remain the source
-            of truth for client-specific setup.
+            Grok Build (formerly Cursor) and Antigravity plugins are published as
+            packages and currently use manual local plugin installation. Package
+            READMEs remain the source of truth for client-specific setup.
           </p>
         </section>
 
