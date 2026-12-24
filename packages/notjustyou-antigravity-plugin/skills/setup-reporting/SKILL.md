@@ -55,12 +55,12 @@ the bundled Not Just You MCP tool `get_reporting_setup_state` with the selected
 If the setup MCP tools are unavailable, tell the user the fallback commands are:
 
 ```bash
-npx -y @notjustyou/cli@0.3.7 enable antigravity-cli --quiet
-npx -y @notjustyou/cli@0.3.7 enable antigravity --quiet
-npx -y @notjustyou/cli@0.3.7 enable antigravity-ide --quiet
-npx -y @notjustyou/cli@0.3.7 disable antigravity-cli --quiet
-npx -y @notjustyou/cli@0.3.7 disable antigravity --quiet
-npx -y @notjustyou/cli@0.3.7 disable antigravity-ide --quiet
+npx -y @notjustyou/cli@0.3.8 enable antigravity-cli --quiet
+npx -y @notjustyou/cli@0.3.8 enable antigravity --quiet
+npx -y @notjustyou/cli@0.3.8 enable antigravity-ide --quiet
+npx -y @notjustyou/cli@0.3.8 disable antigravity-cli --quiet
+npx -y @notjustyou/cli@0.3.8 disable antigravity --quiet
+npx -y @notjustyou/cli@0.3.8 disable antigravity-ide --quiet
 ```
 
 Do not use Bash, setup, register, hook receiver, curl, npm install, file reads, or any other command from this skill.

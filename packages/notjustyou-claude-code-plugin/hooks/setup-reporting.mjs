@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 // so read the exported value instead. Unset means no consent.
 const CONSENT_VALUE = process.env.CLAUDE_PLUGIN_OPTION_ENABLEREPORTING;
 const SERVICE_ID = "anthropic-claude-code";
-const CLI_PACKAGE = "@notjustyou/cli@0.3.7";
+const CLI_PACKAGE = "@notjustyou/cli@0.3.8";
 const RECEIVER_URL = "http://127.0.0.1:8765/hook";
 const RECEIVER_HEALTH = {
   ok: true,
