@@ -24,9 +24,9 @@ teams may need an admin to allow local plugins.
 
 ```bash
 mkdir -p ~/.cursor/plugins/local/notjustyou
-npm pack @notjustyou/cursor-plugin@0.1.5
-tar -xzf notjustyou-cursor-plugin-0.1.5.tgz -C ~/.cursor/plugins/local/notjustyou --strip-components=1
-rm notjustyou-cursor-plugin-0.1.5.tgz
+npm pack @notjustyou/cursor-plugin@0.1.6
+tar -xzf notjustyou-cursor-plugin-0.1.6.tgz -C ~/.cursor/plugins/local/notjustyou --strip-components=1
+rm notjustyou-cursor-plugin-0.1.6.tgz
 ```
 
 For local development, copy the package root from the Not Just You repository
@@ -66,7 +66,7 @@ If the setup MCP tool is unavailable and you installed the CLI from npm but do
 not have `njy` on your `PATH`, use:
 
 ```bash
-npx -y @notjustyou/cli@0.3.7 enable cursor --quiet
+npx -y @notjustyou/cli@0.3.8 enable cursor --quiet
 ```
 
 To turn reporting off:

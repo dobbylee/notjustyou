@@ -31,7 +31,7 @@ describe("Antigravity plugin", () => {
       mcpServers: {
         status: {
           command: "npx",
-          args: ["-y", "@notjustyou/mcp@0.2.7"],
+          args: ["-y", "@notjustyou/mcp@0.2.8"],
           env: {
             NOTJUSTYOU_BASE_URL: "https://notjustyou.dev",
           },
@@ -401,7 +401,7 @@ describe("Antigravity plugin", () => {
     expect(skill).toContain("antigravity-cli");
     expect(skill).toContain("antigravity-ide");
     expect(skill).toContain("confirmed: true");
-    expect(skill).toContain("npx -y @notjustyou/cli@0.3.7 enable antigravity-cli --quiet");
+    expect(skill).toContain("npx -y @notjustyou/cli@0.3.8 enable antigravity-cli --quiet");
     expect(skill).toContain("Do not use Bash, setup, register, hook receiver");
   });
 
@@ -419,7 +419,7 @@ describe("Antigravity plugin", () => {
   it("documents published package installation for Antigravity", () => {
     const readme = readFileSync(join(pluginRoot, "README.md"), "utf8");
 
-    expect(readme).toContain("npm pack @notjustyou/antigravity-plugin@0.2.5");
+    expect(readme).toContain("npm pack @notjustyou/antigravity-plugin@0.2.6");
     expect(readme).toContain("agy plugin install");
     expect(readme).toContain("Antigravity CLI, Antigravity App, and Antigravity IDE");
     expect(readme).toContain("Do not use `npm install -g`");

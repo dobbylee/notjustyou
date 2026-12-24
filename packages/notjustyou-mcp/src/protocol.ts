@@ -8,7 +8,7 @@ const UNSUPPORTED_PROTOCOL_VERSION = -32022;
 const SERVER_INFO = {
   name: "notjustyou-mcp",
   title: "Not Just You MCP",
-  version: "0.2.7",
+  version: "0.2.8",
 };
 const CAPABILITIES = { tools: { listChanged: false } };
 const INSTRUCTIONS =

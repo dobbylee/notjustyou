@@ -1,7 +1,7 @@
 {
   "name": "notjustyou",
   "displayName": "Not Just You",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Adds Not Just You status tools and optional local hook reporting for Grok Build (formerly Cursor) surfaces.",
   "author": {
     "name": "Not Just You"

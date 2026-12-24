@@ -1,7 +1,7 @@
 {
   "name": "notjustyou",
   "displayName": "Not Just You",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Not Just You AI service status lookup and opt-in local hook reporting for Antigravity.",
   "author": {
     "name": "Not Just You"

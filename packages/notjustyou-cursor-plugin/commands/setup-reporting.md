@@ -34,8 +34,8 @@ the bundled Not Just You MCP tool `disable_reporting` with `surface: "cursor"` a
 If the setup MCP tools are unavailable, show the fallback commands:
 
 ```bash
-npx -y @notjustyou/cli@0.3.7 enable cursor --quiet
-npx -y @notjustyou/cli@0.3.7 disable cursor --quiet
+npx -y @notjustyou/cli@0.3.8 enable cursor --quiet
+npx -y @notjustyou/cli@0.3.8 disable cursor --quiet
 ```
 
 Do not run shell commands from this command file.
