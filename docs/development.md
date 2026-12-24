@@ -19,7 +19,7 @@ For contribution workflow and review rules, read [CONTRIBUTING.md](../CONTRIBUTI
   development. The repository includes `.nvmrc` with `24`.
 - Package manifests in this checkout allow Node `>=22 <25` where packages are
   designed to run outside the app.
-- pnpm `12.8.1`
+- pnpm `12.19.0`
 - Redis
 
 The package manager is pinned in `package.json`.
