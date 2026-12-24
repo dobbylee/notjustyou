@@ -11,6 +11,7 @@ import {
   resetSignalQueueForTests,
   scheduleSignalQueueDrain,
 } from "@/packages/notjustyou-sdk-js/src/queue";
+import { normalizeProviderError } from "@/packages/notjustyou-sdk-js/src/normalize";
 import type { ProblemSignalPayload } from "@/packages/notjustyou-sdk-js/src/types";
 
 beforeEach(() => {
@@ -117,6 +118,75 @@ describe("recordAiCall", () => {
     expect(payload).toMatchObject({
       symptom: "network_error",
       errorCode: "APIConnectionError",
+    });
+  });
+
+  it("maps OpenAI SDK errors that keep the generic name to network_error", () => {
+    // Shape of openai 7.x: the class name is not copied to `name`.
+    class APIConnectionError extends Error {}
+    class APIConnectionTimeoutError extends APIConnectionError {}
+    const refused = new APIConnectionError("not collected", {
+      cause: new TypeError("fetch failed", {
+        cause: Object.assign(new Error("not collected"), { code: "ECONNREFUSED" }),
+      }),
+    });
+
+    expect(normalizeProviderError("openai-api", refused)).toEqual({
+      symptom: "network_error",
+      errorCode: "ECONNREFUSED",
+    });
+    expect(
+      normalizeProviderError("openai-api", new APIConnectionTimeoutError()),
+    ).toEqual({
+      symptom: "network_error",
+      errorCode: "APIConnectionTimeoutError",
+    });
+  });
+
+  it("maps a Gemini fetch failure to network_error from its cause", () => {
+    const reset = new TypeError("fetch failed", {
+      cause: Object.assign(new Error("not collected"), { code: "UND_ERR_SOCKET" }),
+    });
+
+    expect(normalizeProviderError("google-gemini-api", reset)).toEqual({
+      symptom: "network_error",
+      errorCode: "UND_ERR_SOCKET",
+    });
+  });
+
+  it("does not treat caller aborts or application errors as network failures", () => {
+    class APIUserAbortError extends Error {}
+    class PrivateProjectError extends Error {}
+    const cyclic = new Error("not collected");
+    cyclic.cause = cyclic;
+
+    for (const error of [new APIUserAbortError(), new PrivateProjectError(), cyclic]) {
+      expect(normalizeProviderError("openai-api", error)).toEqual({ symptom: "unknown" });
+    }
+  });
+
+  it("keeps the HTTP classification when a provider error has a status", () => {
+    const error = Object.assign(new Error("not collected"), {
+      status: 503,
+      cause: { code: "ECONNRESET" },
+    });
+
+    expect(normalizeProviderError("openai-api", error)).toEqual({
+      symptom: "error",
+      statusCode: 503,
+    });
+  });
+
+  it("reads the API type from the body kept by older Anthropic SDKs", () => {
+    const error = Object.assign(new Error("not collected"), {
+      status: 402,
+      error: { type: "error", error: { type: "billing_error" } },
+    });
+
+    expect(normalizeProviderError("anthropic-claude-api", error)).toEqual({
+      symptom: "auth_error",
+      statusCode: 402,
+      errorCode: "billing_error",
     });
   });
 

@@ -1,6 +1,25 @@
 import type { SignalSymptom } from "./types.js";
 import type { SupportedServiceId } from "./types.js";
 
+const NETWORK_ERROR_NAMES = new Set([
+  "AbortError",
+  "TimeoutError",
+  "APIConnectionError",
+  "APIConnectionTimeoutError",
+]);
+const NETWORK_ERROR_CODES = new Set([
+  "ETIMEDOUT",
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+const MAX_CAUSE_DEPTH = 5;
+
 export interface NormalizedErrorSignal {
   symptom: SignalSymptom;
   statusCode?: number;
@@ -25,8 +44,9 @@ function normalizeByProvider(
   const statusCode = readStatusCode(error);
   const errorCode = readErrorCode(error, serviceId);
 
-  if (isNetworkOrTimeoutError(error)) {
-    return { symptom: "network_error", ...(errorCode ? { errorCode } : {}) };
+  const networkErrorCode = readNetworkErrorCode(error, statusCode);
+  if (networkErrorCode) {
+    return { symptom: "network_error", errorCode: errorCode ?? networkErrorCode };
   }
 
   if (serviceId === "google-gemini-api" && isGeminiModelUnavailable(statusCode, errorCode)) {
@@ -101,12 +121,15 @@ function readErrorCode(error: unknown, serviceId: SupportedServiceId) {
   const value =
     readString(record.code) ??
     readString(record.type) ??
+    // Anthropic SDKs before 0.90 keep the API type only inside the response body.
+    readNestedString(readNestedValue(record.error, "error"), "type") ??
     readNestedString(record.error, "status") ??
     readNestedString(record.error, "type") ??
     readNestedString(record.error, "code") ??
     readString(record.name);
 
-  if (!value) return undefined;
+  // The generic class name says nothing about the failure.
+  if (!value || value === "Error") return undefined;
   return normalizeErrorCodeValue(value);
 }
 
@@ -126,6 +149,11 @@ function readString(value: unknown) {
   return typeof value === "string" ? value : undefined;
 }
 
+function readNestedValue(input: unknown, key: string) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
+  return (input as Record<string, unknown>)[key];
+}
+
 function readNestedString(input: unknown, key: string) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
   return readString((input as Record<string, unknown>)[key]);
@@ -137,23 +165,32 @@ function readNestedNumber(input: unknown, key: string) {
   return typeof value === "number" ? value : undefined;
 }
 
-function isNetworkOrTimeoutError(error: unknown) {
-  if (!error || typeof error !== "object") return false;
+function readNetworkErrorCode(error: unknown, statusCode: number | undefined) {
+  if (!error || typeof error !== "object") return undefined;
   const record = error as Record<string, unknown>;
-  const code = typeof record.code === "string" ? record.code : "";
-  const name = typeof record.name === "string" ? record.name : "";
 
-  return (
-    name === "AbortError" ||
-    name === "TimeoutError" ||
-    name === "APIConnectionError" ||
-    name === "APIConnectionTimeoutError" ||
-    code === "ETIMEDOUT" ||
-    code === "ECONNRESET" ||
-    code === "ECONNREFUSED" ||
-    code === "ENOTFOUND" ||
-    code === "EAI_AGAIN"
+  const code = readString(record.code);
+  if (code && NETWORK_ERROR_CODES.has(code)) return code;
+
+  // The OpenAI SDK leaves `name` as "Error", so the class name is needed too.
+  const name = [readString(record.name), readString(record.constructor?.name)].find(
+    (value) => value !== undefined && NETWORK_ERROR_NAMES.has(value),
   );
+
+  // Provider SDKs and fetch keep the transport code on a nested cause.
+  return (statusCode ? undefined : readNetworkCauseCode(record.cause)) ?? name;
+}
+
+function readNetworkCauseCode(cause: unknown) {
+  let current = cause;
+  for (let depth = 0; depth < MAX_CAUSE_DEPTH; depth += 1) {
+    if (!current || typeof current !== "object") return undefined;
+    const record = current as Record<string, unknown>;
+    const code = readString(record.code);
+    if (code && NETWORK_ERROR_CODES.has(code)) return code;
+    current = record.cause;
+  }
+  return undefined;
 }
 
 function isRateLimitedCode(errorCode: string | undefined) {
