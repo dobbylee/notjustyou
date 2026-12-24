@@ -1,6 +1,10 @@
 # local planning notes
 local-docs/
 
+# local agent state
+.claude/worktrees/
+.claude/settings.local.json
+
 # dependencies
 node_modules/
 .pnpm-store/

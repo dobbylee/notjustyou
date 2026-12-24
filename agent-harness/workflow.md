@@ -1,40 +1,38 @@
-# Repository Workflow
+# Workflow
 
-This file defines the repository implementation loop. `AGENTS.md` owns product invariants, documentation ownership, remote-action boundaries, and baseline verification commands.
+## Delegation
 
-## Start
+- The root session decides scope, integrates results, and requests approvals. Only the root writes to the main working tree and `local-docs/`.
+- Subagents edit the main working tree unless isolated in a worktree, so isolate any that write. Use `claude --bg` for long or parallel work.
+- Any goal can be delegated, not only implementation. Production checks are read-only.
+- State the goal, scope, base revision, acceptance checks, and what to return. Workers report back when they need an approval instead of acting.
+- Workers may commit to their own worktree branch without review; when the change needs one, the root gets the independent review before integrating it.
 
-1. Inspect `git status --short --branch`.
-2. Read `AGENTS.md` and, if present, `local-docs/plan.md` once per session; do not reload unchanged instructions.
-3. Route a new user request into one active task before implementation. Read only that task and the references needed for the current slice; completed tasks and `local-docs/archive/` are not default context.
-4. State the scoped outcome, non-goals, acceptance checks, and any material assumptions.
-5. Create a branch before changing tracked files.
+## Worktrees
 
-## Implementation Loop
+- They branch from the current `HEAD`. Uncommitted changes and ignored files are absent: commit first, put needed `local-docs/` context in the request, and never copy `.env*` files.
+- Run `pnpm install --frozen-lockfile` in each. Do not symlink `node_modules`; the Turbopack build fails.
+- The root runs `pnpm verify` on the integrated result, not in every worktree.
 
-For non-trivial work:
+## Independent Review
 
-1. Implement one reviewable slice.
-2. Run focused checks for the changed surface.
-3. Review the diff for scope, generated artifacts, secrets, and public/private documentation boundaries.
-4. Request a read-only independent review using `agent-harness/prompts/implementation-review.md`. Keep implementation ownership with the implementing agent.
-5. Fix findings and repeat focused checks and review until the result is exactly `No Findings`, unless the user accepts a documented residual risk.
-6. Run the baseline verification owned by `AGENTS.md` (`pnpm verify`) plus the relevant checks in [the verification matrix](../docs/development.md#verification). Complete the baseline after review fixes.
-7. Complete required manual or consumer-path checks. Record blockers instead of claiming unperformed validation.
-8. Update the active local task with scope, runtime behavior, privacy impact, verification, and remaining work.
+Get an independent review before committing any change to production behavior or structure. Skip it only for typos, wording, simple styling, and easily reverted experiments that are not yet adopted.
 
-Documentation-only work may use a narrower check only when runtime behavior cannot change and the user accepts that narrower verification. Record why the full baseline was not needed.
+Always required, regardless of size, for changes to privacy or collected fields, source separation, reporting consent or local client configuration, status computation or official status mappings, access control or rate limits, stored data or migrations, concurrency or Redis atomicity, runtime dependency upgrades, deployment, deletion, and public package, plugin, API, or MCP contracts.
+
+Use an independent reviewer, such as the `reviewer` agent, with [the review contract](prompts/implementation-review.md). Read-only access is not enforced, so confirm that `HEAD`, the diff, and untracked files are unchanged afterwards.
+
+If a fix changes behavior, the same reviewer checks it again; skip this for wording or formatting fixes. Finish when no valid findings remain, not on an exact phrase. Report rejected findings with reasons, and unfixed valid ones as residual risk for the user to accept. If a second re-review still finds new problems, reconsider the design before fixing more.
+
+If no independent reviewer is available, record that limitation and review directly with the same contract. Do not describe self-review as independent review.
 
 ## Remote Boundary
 
-Local implementation, validation, review, and commits do not authorize remote changes. Pushes, pull requests, merges, package publication, deployment, marketplace submission, and public release require explicit user authorization.
+Local implementation, validation, review, and commits do not authorize remote changes. After authorization, complete the requested remote workflow through final checks and confirm that the checked revision matches the delivered revision.
 
-After authorization, complete the requested remote workflow through final checks and confirm that the checked revision matches the delivered revision.
+## Local Records
 
-## Local Task Lifecycle
-
-- `local-docs/plan.md` is a concise router for the active task and separate pending gates. Derive branch, revision, and working-tree state from Git instead of copying historical snapshots.
-- Store one active task under `local-docs/tasks/` with acceptance criteria, actionable findings, current evidence, and blockers. Replace stale progress text rather than appending a transcript.
-- Keep durable product decisions in tracked code, tests, and public design docs.
-- Move completed local task notes to `local-docs/archive/tasks/` only when their evidence remains useful; otherwise delete them.
-- Historical plans and finish logs are not prerequisites for new sessions unless the current plan links them explicitly.
+- `local-docs/plan.md` routes the active task and pending gates. Derive branch and revision state from Git.
+- Keep one active task under `local-docs/tasks/` with acceptance criteria, evidence, privacy impact, blockers, and remaining work. Replace stale text.
+- Archive completed notes only when their evidence remains useful; otherwise delete them. Keep durable decisions in tracked code, tests, and public docs.
+- Add one line to `local-docs/lessons.md` only after a user correction, rework, or a wrongly passed check. If it recurs, prevent it with a test, script, or setting; add a rule only when that is impossible. Fix security and data risks the first time.
