@@ -5,7 +5,9 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
-const CONSENT_VALUE = process.argv[2];
+// Claude Code fails a hook whose args reference an option the user never set,
+// so read the exported value instead. Unset means no consent.
+const CONSENT_VALUE = process.env.CLAUDE_PLUGIN_OPTION_ENABLEREPORTING;
 const SERVICE_ID = "anthropic-claude-code";
 const CLI_PACKAGE = "@notjustyou/cli@0.3.7";
 const RECEIVER_URL = "http://127.0.0.1:8765/hook";
@@ -15,6 +17,9 @@ const RECEIVER_HEALTH = {
 };
 
 async function main() {
+  // Grok also runs Claude Code plugin hooks but does not pass the plugin option.
+  if (process.env.GROK_HOOK_EVENT) return;
+
   const reportingConfigured = readReportingConfig();
   const managedMarker = getManagedMarkerPath();
 

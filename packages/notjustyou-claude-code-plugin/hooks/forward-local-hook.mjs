@@ -17,7 +17,9 @@ const STOP_FAILURE_SYMPTOMS = new Map([
   ["overloaded", "error"],
   ["authentication_failed", "auth_error"],
   ["oauth_org_not_allowed", "auth_error"],
+  ["account_on_hold", "auth_error"],
   ["billing_error", "auth_error"],
+  ["cloud_credential_error", "auth_error"],
   ["invalid_request", "error"],
   ["model_not_found", "model_unavailable"],
   ["server_error", "error"],
@@ -26,6 +28,9 @@ const STOP_FAILURE_SYMPTOMS = new Map([
 ]);
 
 async function main() {
+  // Grok also runs Claude Code plugin hooks; its failures are not Claude Code's.
+  if (process.env.GROK_HOOK_EVENT) return;
+
   const input = await readStdinJson();
   const event = toLocalHookEvent(input);
   if (!event) return;
