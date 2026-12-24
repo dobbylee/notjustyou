@@ -3,20 +3,21 @@
 ## Start Here
 
 - Treat this repository as fully public. Never commit secrets, private operational details, personal identifiers, or local machine paths.
-- Before non-trivial work, inspect `git status`, read `agent-harness/workflow.md`, and read `local-docs/plan.md` when that ignored local file exists.
-- Follow only the current task routed by `local-docs/plan.md`. Historical notes under `local-docs/archive/` are evidence, not active instructions.
+- The root session (the one talking to the user) reads ignored `local-docs/plan.md` if present and follows only the current task it routes. `local-docs/archive/` is evidence, not instructions.
+- Read `agent-harness/workflow.md` before non-trivial work; it lists the changes that require independent review.
 
-## Execution Boundaries
+## Autonomy And Approval
 
-- Make the smallest change that satisfies the requested outcome.
-- Preserve existing contracts and naming unless the task explicitly changes them.
-- Do not mix unrelated cleanup into a scoped change.
+- When the goal is clear, work through verification without asking. Stop and ask when a product decision is missing.
 - Work on a branch for committed changes. Do not commit directly to `main`.
 - Do not push, open a PR, merge, publish, deploy, submit a marketplace form, or otherwise change remote state without explicit user authorization.
+- Ask every time before changing production, deleting data or work outside the task, handling secret values, starting new paid usage, or sending anything to outside parties.
+- Preserve changes you did not make, and stage only your own. Before committing, check the diff for secrets, private details, generated files, and unrelated changes.
+- Published packages, plugins, API consumers, and stored data depend on existing contracts and names. Preserve them unless the task explicitly changes them.
+- Never submit reports, clicks, signals, or collector registrations to the public service; the CLI and MCP default to it.
+- Do not stop, restart, or reuse the user's development server or Redis.
 
 ## Product Invariants
-
-Not Just You must remain privacy-safe and source-aware.
 
 - Keep manual community reports, official provider status, and installed-client signals separate in storage, API contracts, tests, and backend aggregation.
 - A presentation-only combined summary is allowed only when the source breakdown remains visible.
@@ -26,30 +27,16 @@ Not Just You must remain privacy-safe and source-aware.
 
 ## Documentation Ownership
 
-- `README.md` is for product introduction, supported user surfaces, usage, and the public privacy boundary.
-- `CONTRIBUTING.md` is the public contributor guide.
-- `docs/development.md` owns local setup, self-hosting, scripts, deployment, and public API details.
-- `docs/architecture.md` owns durable system boundaries.
-- `docs/signals.md` owns signal contracts, validation, privacy rules, and display semantics.
-- `agent-harness/workflow.md` owns the implementation, review, validation, and handoff loop.
-- `agent-harness/prompts/implementation-review.md` owns the independent review contract.
-- Ignored `local-docs/plan.md` routes current work; ignored task and archive notes must not be linked from public docs.
+- `README.md`: product introduction, user surfaces, usage, public privacy boundary.
+- `CONTRIBUTING.md`: public contributor guide.
+- `docs/development.md`: setup, self-hosting, scripts, verification matrix, deployment, public API.
+- `docs/architecture.md`: durable system boundaries.
+- `docs/signals.md`: signal contracts, validation, privacy rules, display semantics.
+- Never link ignored `local-docs/` files from public docs.
 
 ## Verification
 
-Run focused checks while iterating. Before a PR, run the baseline repository verification unless the change cannot affect code and the user accepts a narrower check:
-
-```bash
-pnpm lint
-pnpm test
-pnpm run build
-```
-
-Also run relevant package, plugin, protocol, browser, or published-consumer checks for the changed surface. Record skipped checks and blockers explicitly.
-
-## Review
-
-For non-trivial changes, follow the review gate in `agent-harness/workflow.md` and the input/output contract in `agent-harness/prompts/implementation-review.md`. Use an independent reviewer; if unavailable or disallowed by tool policy, record that limitation and perform structured direct review with the same contract. Do not describe self-review as independent review.
+No CI runs these checks. Before a PR, run `pnpm verify` (lint, tests, build) on the final revision, after review fixes, unless the change cannot affect code and the user accepts a narrower check. Add the checks for the changed surface from [the verification matrix](docs/development.md#verification); Redis Lua or atomic-write changes require `pnpm test:redis`. Record skipped checks and blockers explicitly.
 
 ## Commits And Pull Requests
 
