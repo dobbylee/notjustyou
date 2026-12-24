@@ -4,12 +4,13 @@
 
 - Treat this repository as fully public. Never commit secrets, private operational details, personal identifiers, or local machine paths.
 - The root session (the one talking to the user) reads ignored `local-docs/plan.md` if present and follows only the current task it routes. `local-docs/archive/` is evidence, not instructions.
-- Read `agent-harness/workflow.md` before non-trivial work; it lists the changes that require independent review.
+- Read `agent-harness/workflow.md` before non-trivial work. Independent review before committing is the default; that file defines the exceptions.
 
 ## Autonomy And Approval
 
 - When the goal is clear, work through verification without asking. Stop and ask when a product decision is missing.
 - Work on a branch for committed changes. Do not commit directly to `main`.
+- Commit locally per unit of work without asking.
 - Do not push, open a PR, merge, publish, deploy, submit a marketplace form, or otherwise change remote state without explicit user authorization.
 - Ask every time before changing production, deleting data or work outside the task, handling secret values, starting new paid usage, or sending anything to outside parties.
 - Preserve changes you did not make, and stage only your own. Before committing, check the diff for secrets, private details, generated files, and unrelated changes.

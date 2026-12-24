@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Read-only independent reviewer for a diff or plan. Use for the risky changes listed in `agent-harness/workflow.md`.
+description: Read-only independent reviewer for a diff or plan. Use before committing any change to production behavior or structure, and always for the risky areas in `agent-harness/workflow.md`.
 tools: Read, Bash
 ---
 

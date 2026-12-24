@@ -12,6 +12,7 @@ Check only the requested scope and its direct contracts:
 - compatibility across shared packages, plugins, schemas, and documented interfaces
 - missing or misleading tests and validation
 - stale, duplicated, or audience-inappropriate documentation introduced by the change
+- unnecessary complexity, duplication, inconsistency with existing patterns, or misplaced responsibility, only when you can explain the concrete maintenance problem
 
 Report actionable findings first, ordered by severity. Each finding must include a concise title, exact file and line, impact, and the smallest justified fix. Do not report style preferences without a concrete maintenance or correctness impact.
 

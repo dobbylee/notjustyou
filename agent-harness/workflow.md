@@ -15,11 +15,15 @@
 
 ## Independent Review
 
-Required for changes to privacy or collected fields, source separation, reporting consent or local client configuration, status computation or official status mappings, access control or rate limits, stored data or migrations, concurrency or Redis atomicity, runtime dependency upgrades, deployment, deletion, and public package, plugin, API, or MCP contracts. For other changes the root decides.
+Get an independent review before committing any change to production behavior or structure. Skip it only for typos, wording, simple styling, and easily reverted experiments that are not yet adopted.
 
-Use an independent reviewer, such as the `reviewer` agent, with [the review contract](prompts/implementation-review.md). Read-only access is not enforced, so confirm that `HEAD`, the diff, and untracked files are unchanged afterwards. Fix valid findings and re-check them; review again only when a fix materially changes a risky area. Report open findings as residual risk for the user to accept.
+Always required, regardless of size, for changes to privacy or collected fields, source separation, reporting consent or local client configuration, status computation or official status mappings, access control or rate limits, stored data or migrations, concurrency or Redis atomicity, runtime dependency upgrades, deployment, deletion, and public package, plugin, API, or MCP contracts.
 
-If none is available, record that limitation and review directly with the same contract. Do not describe self-review as independent review.
+Use an independent reviewer, such as the `reviewer` agent, with [the review contract](prompts/implementation-review.md). Read-only access is not enforced, so confirm that `HEAD`, the diff, and untracked files are unchanged afterwards.
+
+If a fix changes behavior, the same reviewer checks it again; skip this for wording or formatting fixes. Finish when no valid findings remain, not on an exact phrase. Report rejected findings with reasons, and unfixed valid ones as residual risk for the user to accept. If a second re-review still finds new problems, reconsider the design before fixing more.
+
+If no independent reviewer is available, record that limitation and review directly with the same contract. Do not describe self-review as independent review.
 
 ## Remote Boundary
 
