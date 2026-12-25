@@ -3,7 +3,10 @@
 ## Delegation
 
 - The root session decides scope, integrates results, and requests approvals. Only the root writes to the main working tree and `local-docs/`.
-- Subagents edit the main working tree unless isolated in a worktree, so isolate any that write. Use `claude --bg` for long or parallel work.
+- Parallel work is the default when there are two or more independent tasks, or while waiting on long checks. The root chooses between subagents, worktrees, and separate sessions, and starts without asking.
+- Do not split work that edits the same files, depends on an earlier result, or is quicker to do than to explain.
+- When the user must look and answer directly, such as UI and copy choices, sign-ins, or marketplace forms, open a separate interactive session and tell the user where it is running.
+- Subagents edit the main working tree unless isolated in a worktree. Isolate any subagent or separate session that writes.
 - Any goal can be delegated, not only implementation. Production checks are read-only.
 - State the goal, scope, base revision, acceptance checks, and what to return. Workers report back when they need an approval instead of acting.
 - Workers may commit to their own worktree branch without review; when the change needs one, the root gets the independent review before integrating it.
