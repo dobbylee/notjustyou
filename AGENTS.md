@@ -26,6 +26,10 @@
 - Do not collect prompt text, messages, request or response bodies, headers, API keys, cookies, source files, diffs, clipboard content, exact IP addresses, account emails, machine names, or local usernames.
 - If collected fields change, update the public data boundary and add focused tests in the same change.
 
+## Code Style
+
+- Write code that reads without leaning on comments. Show intent through names, structure, types, and tests first; comment only a constraint that code cannot express and that someone unaware of it would break, in one or two lines. The same applies to configuration and scripts. Put background and reasons in the commit message.
+
 ## Documentation Ownership
 
 - `README.md`: product introduction, user surfaces, usage, public privacy boundary.
